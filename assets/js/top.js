@@ -115,7 +115,7 @@ async function renderCatalogParts() {
     const prices = ts.map((h) => mmap.get(String(h.id))?.msrp).filter(Boolean);
     const spec = document.getElementById('tsSpec');
     if (ts.length) spec.querySelector('[data-k="sizes"]').textContent = `${ts.length}サイズ`;
-    if (prices.length) spec.querySelector('[data-k="price"]').textContent = `希望小売価格 ${yen(Math.min(...prices))}〜(税込・1本)`;
+    if (prices.length) spec.querySelector('[data-k="price"]').innerHTML = `希望小売価格 ${yen(Math.min(...prices))}〜<small>(税込・1本)</small>`;   // (税込・1本)は途中で折り返さない
   } catch (e) { console.error(e); }
 }
 

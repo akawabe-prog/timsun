@@ -223,6 +223,7 @@
 .shg-latest-copy small{font-size:13px;color:var(--sub);line-height:1.7}
 .shg-latest-spec{display:flex;gap:16px;font-family:var(--en);font-weight:700;font-size:14px}
 .shg-latest-spec span + span::before{content:"/";margin-right:16px;color:var(--line)}
+.shg-latest-spec small{display:inline-block;font-size:12px;font-weight:500;line-height:inherit}
 .shg-latest .link{justify-self:start;font-size:13px}
 .shg-lineup{margin-top:clamp(28px,3.5vw,44px)}
 .shg-lineup-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px;padding-top:20px;border-top:1px solid var(--line)}
@@ -230,6 +231,8 @@
 .shg-lineup-h .en{font-size:13px;font-weight:700;color:var(--g-ink)}
 @media(max-width:900px){.shg-top{grid-template-columns:1fr}}
 @media(max-width:480px){.shg-latest{grid-template-columns:96px 1fr;gap:14px}}
+/* スマホ: サイズ数と価格を2行に分け、「6サ/イズ」のような折り返しを防ぐ */
+@media(max-width:600px){.shg-latest-spec{flex-direction:column;gap:2px}.shg-latest-spec span + span::before{content:none}}
 
 /* シリーズ: 大きな縦長のパネルを横に並べる */
 .srail-wrap{position:relative}
