@@ -6,6 +6,16 @@ import { SERIES, PATTERNS, baseOf, variantOf, isSHG, sizeOf } from './data.js';
 import { esc, yen, reveal, IMG, spyAnchors, siteData, productURL } from './site.js';
 import { MAKERS } from './fittree.js';
 
+// 商品マスターの3枚目(本来はトレッド面)に、性能の説明画像が入っている商品画像。
+// 製品ページの写真(サムネイル)とトレッドパターン欄には使わない。新しい型番で同じことが起きたらここに足す
+const NOT_TIRE_IMGS = new Set([
+  '/items/18035186_3.jpg',   // TS689FA 性能比較チャート
+  '/items/27807002_3.jpg',   // TS712F ストリートハイグリップ性能
+  '/items/27807026_3.jpg',   // TS712R 同上
+  '/items/29496082_3.jpg',   // TS880F 同上
+  '/items/29496099_3.jpg',   // TS880R 同上
+]);
+
 const $ = (s) => document.querySelector(s);
 const isSet = (h) => !!h.m?.set || /^【セット品】/.test(h.name);
 const priceOf = (h) => h.price?.regular?.pc?.taxIn;
@@ -225,7 +235,7 @@ function renderDetail(p, pickId) {
   const shots = [...byVar.entries()].flatMap(([v, h]) => {
     const im = h.m?.imgs || [h.img.l];
     const full = im.find((x) => /_1\.jpg$/.test(x)) || im[0];
-    const tr = im.find((x) => /_3\.jpg$/.test(x));
+    const tr = im.find((x) => /_3\.jpg$/.test(x) && !NOT_TIRE_IMGS.has(x));   // 性能の説明画像は出さない
     return [{ src: `${IMG}${full}`, cap: v }, ...(tr ? [{ src: `${IMG}${tr}`, cap: `${v} トレッド面`, tread: true }] : [])];
   });
   const first = byVar.values().next().value || p.items[0];
