@@ -58,6 +58,16 @@ function renderBodies() {
   if (!state.m || !state.g) { box.hidden = true; return; }
   const list = bodiesIn(state.m, state.g);
   box.hidden = false;
+  // 車種を選んだあとは一覧を閉じ、選んだ車種だけを見せる(「車種を選び直す」で一覧に戻る)
+  const picked = state.b && list.find((b) => b.en === state.b);
+  if (picked) {
+    box.innerHTML = `<p class="step-t"><span>3</span>車種を選択<em>${makerOf(state.m).name} / ${GROUP_LABEL[state.g] || state.g}</em></p>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px">
+      <span class="bd on" style="min-width:180px"><b>${esc(picked.ja)}</b><small>${esc(picked.en)}</small></span>
+      <button type="button" class="chip ghost" data-reset="b">車種を選び直す</button>
+    </div>`;
+    return;
+  }
   box.innerHTML = `<p class="step-t"><span>3</span>車種を選択<em>${makerOf(state.m).name} / ${GROUP_LABEL[state.g] || state.g}</em></p>
     <input class="narrow" type="search" placeholder="この中から車種名で絞り込み" aria-label="車種名で絞り込み">
     <div class="bodies">${list.map((b) => `<button class="bd${state.b === b.en ? ' on' : ''}" data-b="${esc(b.en)}" data-k="${esc(fold(b.ja + b.en))}" aria-pressed="${state.b === b.en}"><b>${esc(b.ja)}</b><small>${esc(b.en)}</small></button>`).join('')}</div>`;
@@ -192,6 +202,7 @@ function bind() {
       $('#suggest').hidden = true; $('#q').value = '';
     } else if (t.dataset.m) Object.assign(state, { m: t.dataset.m, g: null, b: null, f: null });
     else if (t.dataset.g) Object.assign(state, { g: t.dataset.g, b: null, f: null });
+    else if (t.dataset.reset === 'b') Object.assign(state, { b: null, f: null });   // 車種を選び直す
     else if (t.dataset.b) Object.assign(state, { b: t.dataset.b, f: null });
     else if (t.dataset.f) state.f = t.dataset.f;
     else return;

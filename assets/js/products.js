@@ -381,7 +381,6 @@ function renderDetail(p, pickId) {
               </table>
             </div>
           </div>`).join('')}
-        <p class="note sizes-note">サイズ・寸法(括弧内は製品の許容範囲)・メーカー希望小売価格は、TIMSUN商品マスター${ASOF ? `(${fmtDate(ASOF)}時点)` : ''}の情報です。販売価格・在庫・お取り付けは、お近くの取扱店にお問い合わせください。</p>
         <p class="pd-links"><a class="link" href="/magazine?a=size">タイヤサイズ表記の見方</a><a class="link" href="/shops">取扱店を探す</a></p>
       </div>
     </section>
