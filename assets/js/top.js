@@ -7,7 +7,6 @@ import { newsList, CATS } from './news-live.js';
 import { angleImg } from './thumbs.js';
 
 // ── 注目のタイヤ(Featured Tyres): 型番ごとのカードを横に流す。写真は製品一覧と同じ斜め向き(thumbs.js)。売れ筋データがないため「人気」バッジは付けない ──
-const fmtDate = (d) => { const [y, m, day] = d.split('-').map(Number); return `${y}年${m}月${day}日`; };
 // 価格はメーカー希望小売価格(商品マスター)。0(オープン価格)と空欄は「〜円から」に含めない
 function patternsOf(items, master = new Map()) {
   const map = new Map();
@@ -111,7 +110,6 @@ async function renderCatalogParts() {
     const pmap = patternsOf(items, mmap);
     renderItems(pmap);
     renderShg(pmap);
-    if (master?.asOf) { const n = document.getElementById('itemsAsof'); n.hidden = false; n.textContent = `価格はメーカー希望小売価格(${fmtDate(master.asOf)}時点)です。`; }
     // 注目製品(TS720)のサイズ数と価格帯
     const ts = items.filter((h) => baseOf(h.name) === 'TS720' && !/^【セット品】/.test(h.name));
     const prices = ts.map((h) => mmap.get(String(h.id))?.msrp).filter(Boolean);
