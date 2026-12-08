@@ -390,6 +390,8 @@ main .btn,main .tag,.bn-more,.cta-go,.hb-label,.finder,.finder-panel input[type=
 /* 暗い地: ヒーロー → バナー → タイヤを探す → 注目のタイヤ → ストリートハイグリップ → ムービー */
 .banners{background:var(--ink);padding-bottom:0}
 .bn-ctrl{padding:16px 0}
+/* 明るいスライドは白一色にする(タイヤ写真の白い背景と、斜めに切り替えた灰色の地が分かれて見えていた) */
+.bn-light{background:#fff}
 .bn-prev,.bn-next,.bn-pause{background:transparent;border-color:var(--line-d)}
 .bn-prev::before,.bn-next::before{border-color:#fff}
 .bn-pause span{border-left-color:#fff;border-right-color:#fff}
