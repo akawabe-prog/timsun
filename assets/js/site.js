@@ -36,6 +36,13 @@ export function spyAnchors(root = document) {
 }
 spyAnchors();
 
+// 総合カタログ: メニューのバナーを2026年版にする。全ページのHTMLを作り直すまでの間、表示のときに置き換える
+// (全ページを2026年版のメニューで書き出し直したら、ここは消してよい)
+document.querySelectorAll('a[href*="490_timsun_catalog_2025.pdf"]').forEach((a) => {
+  a.href = a.href.replace('490_timsun_catalog_2025.pdf', '490_timsun_catalog_2026.pdf');
+  a.querySelectorAll('.mb-t').forEach((t) => { t.textContent = t.textContent.replace('2025', '2026'); });
+});
+
 // ストリートハイグリップのロゴ画像(shg-logo.webp)があるページでは、文字のロゴに置き換える(shg.js)
 if (document.querySelector('img[src*="shg-logo.webp"]')) import('./shg.js');
 
