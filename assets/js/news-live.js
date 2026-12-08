@@ -3,6 +3,7 @@
 //   一覧: https://cms.customjapan.net/wp-json/custom/v1/posts?categories=481(90_TIMSUN = site_timsun)
 //   記事: https://cms.customjapan.net/wp-json/wp/v2/posts/<記事ID> を取って、サイト内の /news?id=<記事ID> に表示する
 //         (CJサイトの記事ページ https://www.customjapan.net/a/moto/<記事ID> へは飛ばさない)
+//   過去分: 旧ブランドサイトの記事は news-archive.js に移し、/news?id=tj<番号> に表示する
 import { NEWS, NEWS_CAT } from './data.js';
 
 const API = 'https://cms.customjapan.net/wp-json/custom/v1/posts?categories=481&per_page=24&_embed'
@@ -62,14 +63,21 @@ async function fetchCms() {
   return items;
 }
 
+// data.js の過去分のうち、旧ブランドサイト(timsun-japan.com)の記事は、新サイトの中に移した記事(news-archive.js)へリンクする
+const OLD_SITE = /^https:\/\/www\.timsun-japan\.com\/(?:news|media)\/(\d+)\.html$/;
+export const localize = (list) => list.map((n) => {
+  const m = OLD_SITE.exec(n.u || '');
+  return m ? { ...n, id: `tj${m[1]}`, u: ARTICLE(`tj${m[1]}`) } : n;
+});
+
 // CMSの記事 + data.js の過去分を、新しい順に。CMSが取れなければ過去分だけ
 let pending = null;
 export function newsList() {
   pending ??= fetchCms().then((items) => {
     const ids = new Set(items.map((x) => String(x.id)));
     const hide = new Set(Object.entries(SAME_AS_CMS).filter(([id]) => ids.has(id)).map(([, u]) => u));
-    return [...items, ...NEWS.filter((n) => !hide.has(n.u))].sort((a, b) => b.d.localeCompare(a.d));
-  }).catch(() => NEWS);
+    return [...items, ...localize(NEWS.filter((n) => !hide.has(n.u)))].sort((a, b) => b.d.localeCompare(a.d));
+  }).catch(() => localize(NEWS));
   return pending;
 }
 
@@ -78,7 +86,7 @@ export function newsList() {
 const DROP = 'script,style,link,meta,base,noscript,object,embed,form,input,button,select,textarea,frame,frameset';
 const CJ_ORIGIN = 'https://www.customjapan.net';
 const IFRAME_OK = /^https:\/\/(www\.youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|www\.instagram\.com\/)/;
-function clean(html) {
+function clean(html, { cjLinks = true } = {}) {
   const doc = new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html');
   const root = doc.body.firstElementChild;
   root.querySelectorAll(DROP).forEach((el) => el.remove());
@@ -90,7 +98,7 @@ function clean(html) {
       else if (['href', 'src', 'srcset', 'action', 'xlink:href'].includes(n) && /^\s*(javascript|data|vbscript):/i.test(a.value)) el.removeAttribute(a.name);
     });
     // CJサイト内向けの相対リンク(/search?… など)は、CJサイトのURLにする
-    ['href', 'src'].forEach((n) => { const v = el.getAttribute(n); if (v && /^\/(?!\/)/.test(v)) el.setAttribute(n, CJ_ORIGIN + v); });
+    if (cjLinks) ['href', 'src'].forEach((n) => { const v = el.getAttribute(n); if (v && /^\/(?!\/)/.test(v)) el.setAttribute(n, CJ_ORIGIN + v); });
     // 記事中の外部リンクは新しいタブで開く
     if (el.tagName === 'A' && /^https?:\/\//.test(el.getAttribute('href') || '')) { el.target = '_blank'; el.rel = 'noopener'; }
   });
@@ -99,7 +107,16 @@ function clean(html) {
 const baseName = (u) => String(u || '').split('/').pop().replace(/(-\d+x\d+)?(-scaled)?\.\w+$/, '');
 
 // 記事を取る。90_TIMSUN カテゴリでない記事・取れない記事は null(呼び出し側で「見つかりません」を出す)
+// tj<番号> は旧ブランドサイトから移した過去の記事(news-archive.js。サイト内リンクのまま出す)
 export async function fetchArticle(id) {
+  const tj = /^tj(\d{1,6})$/.exec(String(id));
+  if (tj) {
+    const { ARCHIVE } = await import('./news-archive.js');
+    const a = ARCHIVE[tj[1]];
+    if (!a) return null;
+    const n = localize(NEWS).find((x) => x.id === String(id));
+    return { id: String(id), d: a.d, c: n?.c || 'news', t: a.t, desc: strip(a.h).slice(0, 120), img: '', html: clean(a.h, { cjLinks: false }) };
+  }
   if (!/^\d{1,9}$/.test(String(id))) return null;
   const r = await fetch(CMS_POST(id));
   if (r.status === 404 || r.status === 401 || r.status === 403) return null;
