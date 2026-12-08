@@ -228,8 +228,8 @@ mountFitSelect(document.querySelector('[data-fitselect]'));
 
 // ── ムービー: 各段の高さをそろえ、横幅いっぱいに敷き詰める(横長は大きく、縦長は同じ高さで細く)。
 // 画面に入っている間だけ無音で再生する。TOPではミスターティムソンのメイン動画1本だけを、横幅いっぱいに出す ──
-const TOP_MOVIES = MOVIES.filter((m) => m.id === 'mr-timsun');
 function renderMovies() {
+  const TOP_MOVIES = MOVIES.filter((m) => m.id === 'mr-timsun');
   const grid = document.getElementById('movieGrid');
   const ar = (m) => (m.v ? 9 / 16 : 16 / 9);
   const card = (m) => {
