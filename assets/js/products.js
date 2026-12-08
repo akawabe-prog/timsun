@@ -6,6 +6,7 @@ import { SERIES, PATTERNS, baseOf, variantOf, isSHG, sizeOf } from './data.js';
 import { esc, yen, reveal, IMG, spyAnchors, siteData, productURL } from './site.js';
 import { MAKERS } from './fittree.js';
 import { angleImg } from './thumbs.js';
+import { shgMark, shgStory, withoutShgCommon } from './shg.js';
 
 // 商品マスターの3枚目(本来はトレッド面)に、性能の説明画像が入っている商品画像。
 // 製品ページの写真(サムネイル)とトレッドパターン欄には使わない。新しい型番で同じことが起きたらここに足す
@@ -244,8 +245,9 @@ function renderDetail(p, pickId) {
   const first = byVar.values().next().value || p.items[0];
   // ?i=商品ID: 適合検索などから選んだサイズ。上にまとめて見せ、サイズ表の行に印を付ける
   const pick = pickId && p.items.find((h) => String(h.id) === String(pickId));
-  // 製品の特長画像: マスターの商品画像4枚目以降
-  const infos = (first?.m?.imgs || []).filter((x) => /_([4-9]|1\d)\.jpg$/.test(x));
+  // 製品の特長画像: マスターの商品画像4枚目以降。ストリートハイグリップ共通の2枚は、文字とグラフの紹介ブロック(shg.js)に置き換えて出す
+  const extra = (first?.m?.imgs || []).filter((x) => /_([4-9]|1\d)\.jpg$/.test(x));
+  const infos = p.shg ? withoutShgCommon(extra) : extra;
   const tread = shots.find((x) => x.tread);
   const groups = POS_ORDER.map((pos) => ({ pos, rows: p.items.filter((h) => posOf(h) === pos)
     .sort((a, b) => sizeKey(a).localeCompare(sizeKey(b), 'en', { numeric: true })) })).filter((g) => g.rows.length);
@@ -262,7 +264,7 @@ function renderDetail(p, pickId) {
         <ol class="crumb"><li><a href="/">TOP</a></li><li><a href="/products">製品</a></li><li><a href="/products#${s.id}">${esc(s.ja)}</a></li><li>${p.id}</li></ol>
         <div class="pd-title">
           <div>
-            ${p.shg ? '<img class="pd-grade" src="/assets/img/shg-logo.webp" alt="STREET HIGH GRIP" width="640" height="87">' : '<p class="pd-grade-std en">STANDARD</p>'}
+            ${p.shg ? shgMark('pd-grade') : '<p class="pd-grade-std en">STANDARD</p>'}
             <h1 class="pd-name en">${p.id}</h1>
             <p class="pd-sub"><span class="en">${esc(s.en)}</span>${esc(s.ja)}${p.variants.length > 1 ? `<span class="pd-vars en">${p.variants.map(esc).join(' / ')}</span>` : ''}</p>
           </div>
@@ -326,6 +328,8 @@ function renderDetail(p, pickId) {
         <div class="pd-info-rail">${infos.map((x, n) => `<a class="pd-info-i" href="${IMG}${esc(x)}" target="_blank" rel="noopener"><img src="${IMG}${esc(x)}" alt="${p.id} 製品の特長 ${n + 1}" width="600" height="600" loading="lazy" onerror="const b=this.closest('.pd-info');this.parentElement.remove();if(b&&!b.querySelector('.pd-info-i'))b.remove()"></a>`).join('')}</div>
       </div>` : ''}
     </section>
+
+    ${p.shg ? shgStory({ compact: true }) : ''}
 
     ${tread ? `
     <section class="pd-tread" id="pdTread" aria-label="トレッドパターン">
@@ -467,6 +471,7 @@ async function main() {
       <h1 class="h1">ストリートハイグリップ</h1>
       <p class="lead">グリップ力と耐摩耗性のバランス、そしてウェットグリップを追求したTIMSUNの上位ブランド。走るシーンごとにパターンをそろえています。</p>
       <p class="grade-switch"><a class="tag shg" aria-current="page">STREET HIGH GRIP</a><a class="tag muted" href="/products">すべての製品</a></p>`;
+    $('#seriesList').insertAdjacentHTML('beforebegin', shgStory());   // ストリートハイグリップの紹介(総合カタログの内容)
     renderList(new Map([...PATS].filter(([, p]) => p.shg)));
     document.querySelector('.grades')?.setAttribute('hidden', '');
   } else {
