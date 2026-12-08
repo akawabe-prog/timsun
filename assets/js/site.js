@@ -54,9 +54,11 @@ export const siteData = () => { try { return JSON.parse(document.getElementById(
 export const productURL = (id, itemId) => `/products/${String(id).toLowerCase()}${itemId ? `?i=${encodeURIComponent(itemId)}` : ''}`;
 export const STORE_URL = 'https://www.customjapan.net/search?filter-maker=490&maker=490';
 
+// 外部サイトへのリンクだけ新しいタブで開く(サイト内の記事 /news?id=… は同じタブ)
+export const extAttr = (u) => (/^https?:\/\//.test(String(u || '')) ? ' target="_blank" rel="noopener"' : '');
 // イベントのサムネイルカード(TOPとニュースページで共通)。写真がないイベントは英語名の文字サムネイル
 export const eventCard = (n) => `
-  <a class="ev-card" href="${esc(n.u)}" target="_blank" rel="noopener">
+  <a class="ev-card" href="${esc(n.u)}"${extAttr(n.u)}>
     <span class="ev-ph${n.img ? '' : ' ev-type'}">${n.img
       ? `<img src="${esc(n.img)}" alt="" width="960" height="540" loading="lazy" decoding="async">`
       : `<span class="ev-type-in"><span class="ev-type-k">TIMSUN EVENT</span><b>${esc(n.d.slice(0, 4))}</b></span>`}</span>

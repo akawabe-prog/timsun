@@ -1,7 +1,7 @@
 // TIMSUN TOP: 注目のタイヤ・シリーズ一覧・注目製品・使い方から選ぶ・取扱店数・ニュース・読みもの
 import { fetchCatalog, fetchFitmentIndex } from './cj-api.js';
 import { SERIES, PATTERNS, NEWS, NEWS_CAT, ARTICLES, USECASES, MOVIES, FEATURED, NEW_PATTERNS, baseOf, sizeOf, parseSize, isSHG } from './data.js';
-import { esc, yen, reveal, IMG, eventCard, siteData, productURL } from './site.js';
+import { esc, yen, reveal, IMG, eventCard, extAttr, siteData, productURL } from './site.js';
 import { mountFitSelect } from './fitselect.js';
 import { newsList, CATS } from './news-live.js';
 
@@ -133,7 +133,8 @@ async function renderShops() {
 // ヒーロー下部の帯: 最新ニュース1件
 function renderHeroNews(list = NEWS) {
   const n = list[0]; const a = document.getElementById('heroNews'); if (!n || !a) return;
-  a.href = n.u; a.target = '_blank'; a.rel = 'noopener';
+  a.href = n.u;
+  if (extAttr(n.u)) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
   a.querySelector('time').textContent = n.d;
   a.querySelector('.hb-title').textContent = n.t;
 }
@@ -142,7 +143,7 @@ function renderHeroNews(list = NEWS) {
 function renderNews(list = NEWS) {
   document.getElementById('eventGrid').innerHTML = list.filter((n) => n.c === 'event').slice(0, 6).map(eventCard).join('');
   document.getElementById('newsList').innerHTML = list.filter((n) => n.c !== 'event').slice(0, 4).map((n) => `
-    <li><a href="${esc(n.u)}" target="_blank" rel="noopener">
+    <li><a href="${esc(n.u)}"${extAttr(n.u)}>
       <time>${esc(n.d)}</time><span class="tag${n.c === 'product' ? ' shg' : ' muted'}">${CATS[n.c]}</span><span class="t">${esc(n.t)}</span>
     </a></li>`).join('');
 }
