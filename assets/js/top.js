@@ -36,13 +36,6 @@ document.querySelectorAll('.rail-btn').forEach((b) => b.addEventListener('click'
   const r = document.getElementById(b.dataset.rail || 'itemsRail'); r.scrollBy({ left: Number(b.dataset.dir) * r.clientWidth * 0.75, behavior: 'smooth' });
 }));
 
-// ── STREET HIGH GRIP: バナーの中に、ラインアップのパターン数・サイズ数だけを出す(製品の列は「注目のタイヤ」1本にまとめた) ──
-function renderShg(pats) {
-  const list = [...pats.values()].filter((p) => p.shg);
-  const el = document.getElementById('shgCount');
-  if (el && list.length) el.textContent = `${list.length}パターン・${list.reduce((n, p) => n + p.sizes, 0)}サイズ`;
-}
-
 // ── 使い方から選ぶ(By Riding Style) ──
 // 使い方: シリーズ(写真のパネル)と見分けがつくよう、写真を使わずアイコンと言葉で見せる
 const UC_ICON = {
@@ -71,8 +64,8 @@ function renderMagazine() {
     <a class="mcard" href="/magazine?a=${a.slug}"><span class="tag${a.tag === '製品' ? ' shg' : ' muted'}">${esc(a.tag)}</span><b>${esc(a.title)}</b><small>${esc(a.lead)}</small></a>`).join('');
 }
 
-// シリーズ: 大きな縦長のパネルを横に並べる(横スクロール)
-function renderSeries(counts) {
+// シリーズ: 大きな縦長のパネルを横に並べる(横スクロール)。パターン数は出さない
+function renderSeries() {
   document.getElementById('seriesGrid').innerHTML = SERIES.map((s, i) => `
     <a class="stile" href="/products#${s.id}">
       <img src="${s.img}" alt="" width="346" height="500" loading="lazy">
@@ -80,28 +73,20 @@ function renderSeries(counts) {
         <span class="stile-no en">${String(i + 1).padStart(2, '0')}</span>
         <b class="stile-en en">${esc(s.en)}</b>
         <span class="stile-ja">${esc(s.ja)}</span>
-        <span class="stile-cnt">${counts ? `${counts[s.id] || 0}パターン` : ''}</span>
       </span>
     </a>`).join('');
 }
 
 async function renderCatalogParts() {
-  renderSeries(null);
+  renderSeries();
+  document.querySelector('.shg-count')?.remove();   // ストリートハイグリップのバナーの「ラインアップ ○パターン・○サイズ」は出さない(ページ側の行は次の作り直しで消す)
   try {
     const items = await fetchCatalog();
-    // シリーズごとのパターン数
-    const pats = {};
-    for (const h of items) {
-      const b = baseOf(h.name); const p = b && PATTERNS[b];
-      if (p) (pats[p.s] ??= new Set()).add(b);
-    }
-    renderSeries(Object.fromEntries(Object.entries(pats).map(([k, v]) => [k, v.size])));
     fillSizeSelects(items);
     const master = siteData();   // 希望小売価格(ページに埋め込んだもの)
     const mmap = new Map((master?.items || []).map((m) => [String(m.id), m]));
     const pmap = patternsOf(items, mmap);
     renderItems(pmap);
-    renderShg(pmap);
     // 注目製品(TS720)のサイズ数と価格帯
     const ts = items.filter((h) => baseOf(h.name) === 'TS720' && !/^【セット品】/.test(h.name));
     const prices = ts.map((h) => mmap.get(String(h.id))?.msrp).filter(Boolean);
