@@ -380,3 +380,62 @@
 #newsBlock .ev-ph{border-radius:0}
 #pNews .newslist{border-top:0}
 #pEvents{padding-top:clamp(24px,3vw,36px)}
+
+/* ── 2026.12 TOPの見た目をそろえる ──
+   形: 丸い部品をすべて四角に / 色: 上半分は暗い地でつなげる / 文字: 見出しと型番を大きく(型番は製品ページと同じ斜体)
+   模様: トレッドの斜線を見出しと区切りに使う / 動き: スクロールに連動(対応ブラウザのみ。動きを減らす設定では止める)
+   使わないもの: ぼかしたガラス風の面・色のグラデーション・大きな影 */
+main .btn,main .tag,.bn-more,.cta-go,.hb-label,.finder,.finder-panel input[type=search],.finder-panel select,.fsel .fsel-row select,.fsel-kw,.fsel-step,.bn-prev,.bn-next,.bn-pause,.bn-dots button,.cta-bn,.ev-ph,.mv-media,.mv-tag,.mv-play,main .more::after{border-radius:0}
+
+/* 暗い地: ヒーロー → バナー → タイヤを探す → 注目のタイヤ → ストリートハイグリップ → ムービー */
+.banners{background:var(--ink);padding-bottom:0}
+.bn-ctrl{padding:16px 0}
+.bn-prev,.bn-next,.bn-pause{background:transparent;border-color:var(--line-d)}
+.bn-prev::before,.bn-next::before{border-color:#fff}
+.bn-pause span{border-left-color:#fff;border-right-color:#fff}
+.bn-pause[aria-pressed="true"] span{border-left-color:#fff}
+.bn-dots button{background:rgba(255,255,255,.22)}
+.bn-dots button[aria-current="true"]{background:var(--g-glow)}
+.finder-sec{background:var(--ink)}
+.finder{box-shadow:none}
+#items{background:var(--ink);color:#fff;border-top:1px solid var(--line-d)}
+#items .more{color:#fff;border-color:var(--line-d)}
+#items .more::after{background-color:var(--g-ink)}
+#items .icard .srs,#items .icard .pr small{color:var(--sub-d)}
+/* 暗い地の上の送りボタンは白 */
+#items .rail-btn,.dark .rail-btn{background:#fff}
+#items .rail-btn::before,.dark .rail-btn::before{border-color:var(--ink)}
+#items .rail-btn:hover,.dark .rail-btn:hover{background:var(--g-glow)}
+
+/* 大きな見出し: 英字を大きく、日本語の見出しを横に添える。頭にトレッドの斜線 */
+main .title-en{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;font-size:clamp(34px,5.2vw,76px);line-height:1;letter-spacing:-.03em;text-transform:uppercase}
+main .title-en::before{content:"";flex:none;align-self:center;width:clamp(32px,3.6vw,52px);height:.42em;background:repeating-linear-gradient(115deg,var(--g) 0 4px,transparent 4px 9px);transform-origin:left}
+main .title-en .sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;font-family:var(--ja);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:none;color:var(--sub)}
+#items .title-en .sr,.mv-sec .title-en .sr,.dark .title-en .sr{color:var(--sub-d)}
+main .en-head{align-items:flex-end;margin-bottom:clamp(24px,3vw,40px)}
+@media(max-width:620px){main .title-en{font-size:28px;gap:6px 12px}main .title-en::before{width:24px}main .title-en .sr{font-size:12px}}
+/* 型番は斜体で大きく(製品ページの型番と同じ表現) */
+.icard .nm{font-style:italic;font-size:28px;letter-spacing:-.02em}
+.shg-model{font-style:italic;font-size:clamp(34px,3.6vw,52px);letter-spacing:-.02em}
+.bn-title.en{font-style:italic;letter-spacing:-.03em}
+
+/* トレッドの斜線の帯(区切り)。色のグラデーションの線は使わない */
+.shg-brand::before,#events::before{content:"";position:absolute;left:-160px;right:-160px;top:0;height:10px;z-index:3;background:repeating-linear-gradient(115deg,var(--g) 0 6px,transparent 6px 14px)}
+#events{position:relative;overflow:hidden}
+.shg-top{overflow:hidden}
+/* ガラス風のぼかし・光のにじみは使わない */
+.shg-latest{background:#141714;-webkit-backdrop-filter:none;backdrop-filter:none}
+.mv-tag,.mv-play{background:#0f110e;-webkit-backdrop-filter:none;backdrop-filter:none}
+#events .ev-type{background:repeating-linear-gradient(115deg,#151913 0 22px,#1b2019 22px 23px)}
+
+/* スクロールに連動する動き: 見出しの斜線が伸びる、区切りの帯が転がる、ストリートハイグリップの写真がゆっくり寄る */
+@media(prefers-reduced-motion:no-preference){
+  @supports(animation-timeline:view()){
+    main .title-en::before{animation:tread-in linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+    .shg-brand::before,#events::before{animation:tread-roll linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    .shg-top::before{animation:slow-zoom linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    @keyframes tread-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes tread-roll{from{transform:translateX(140px)}to{transform:translateX(-140px)}}
+    @keyframes slow-zoom{from{transform:scale(1.14)}to{transform:scale(1)}}
+  }
+}
