@@ -435,8 +435,7 @@ async function renderFit(p) {
 
 let PATS = null;
 let PATTERN = null;   // 型番ページのときの型番
-let ASOF = null;
-const fmtDate = (d) => { const [y, m, day] = d.split('-').map(Number); return `${y}年${m}月${day}日`; };
+let ASOF = null;   // 価格の時点(商品データの日付)。製品ページには出さない
 function route() {
   const q = new URLSearchParams(location.search);
   // 旧URL(/products?p=TS689&i=…)は型番ページへ
@@ -473,7 +472,6 @@ async function main() {
   } else {
     renderList(PATS);
   }
-  if (ASOF) $('#seriesList').insertAdjacentHTML('afterbegin', `<div class="wrap"><p class="note asof">価格はメーカー希望小売価格(税込)で、${fmtDate(ASOF)}時点のものです。</p></div>`);
   route();
   addEventListener('popstate', () => location.reload());
 }
