@@ -441,3 +441,46 @@ main .en-head{align-items:flex-end;margin-bottom:clamp(24px,3vw,40px)}
     @keyframes slow-zoom{from{transform:scale(1.14)}to{transform:scale(1)}}
   }
 }
+
+/* ── 2026.12 About TIMSUN の見直し: 灰色の箱と3枚組の写真をやめ、大きな見出し・重ねた2枚の写真・文章の組みにする。
+   下の3つの入口(設計思想・技術と品質・取扱店)は、番号つきの行に並べる ── */
+.about2{grid-template-columns:7fr 5fr;grid-template-areas:"head head" "sub sub" "vis quote" "vis text" "vis more";grid-template-rows:auto auto auto auto 1fr;gap:0 clamp(32px,5vw,80px);min-height:0}
+.about2-copy{display:contents}
+.about2-copy .eyebrow{grid-area:head;display:flex;align-items:center;gap:18px;font-family:var(--en);font-weight:800;font-size:clamp(34px,5.2vw,76px);line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.about2-copy .eyebrow::before{flex:none;width:clamp(32px,3.6vw,52px);height:.42em;background:repeating-linear-gradient(115deg,var(--g) 0 4px,transparent 4px 9px);transform-origin:left}
+.about2-h{grid-area:sub;margin:10px 0 clamp(28px,3.4vw,48px);font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.6;color:var(--sub)}
+.about2-quote{grid-area:quote;align-self:start;font-weight:900;font-size:clamp(26px,3vw,44px);line-height:1.45;letter-spacing:-.01em}
+.about2-text{grid-area:text;max-width:none;margin:clamp(20px,2.4vw,32px) 0}
+.about2-copy .more{grid-area:more;align-self:start;justify-self:start}
+.about2-vis{grid-area:vis;position:relative;display:block;padding:0 16% 14% 0}
+.about2-vis img{height:auto}
+.about2-vis .v1{aspect-ratio:4/3}
+.about2-vis .v2{position:absolute;right:0;bottom:0;width:46%;aspect-ratio:1;border:8px solid var(--paper-2)}
+.about2-vis .v3{display:none}
+.discover{display:block;counter-reset:lc;margin-top:clamp(48px,6vw,88px)}
+.discover .lcard,.discover .lcard + .lcard{display:grid;grid-template-columns:44px minmax(0,1fr) 148px 28px;align-items:center;gap:clamp(16px,2.4vw,32px);padding:20px 0;border:0;border-bottom:1px solid var(--line)}
+.discover .lcard::before{grid-column:1;grid-row:1;counter-increment:lc;content:counter(lc,decimal-leading-zero);font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--sub)}
+.discover .lcard::after{grid-column:4;grid-row:1;justify-self:end;content:"→";font-family:var(--en);font-size:22px;transition:transform .25s var(--ease)}
+.discover .lcard:hover::after{transform:translateX(6px)}
+.discover .lcard > span{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"eb d" "b d";align-items:center;gap:4px clamp(16px,3vw,48px)}
+.discover .lcard small.lcard-eb{grid-area:eb}
+.discover .lcard b{grid-area:b;font-size:clamp(20px,2.1vw,28px);font-weight:800;line-height:1.3;transition:color .2s}
+.discover .lcard small:not(.lcard-eb){grid-area:d;font-size:13px;line-height:1.8}
+.discover .lcard img{grid-column:3;grid-row:1;width:148px;height:92px}
+@media(max-width:900px){
+  .about2{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "sub" "vis" "quote" "text" "more";grid-template-rows:none}
+  .about2-copy .eyebrow{font-size:28px;gap:12px}
+  .about2-copy .eyebrow::before{width:24px}
+  .about2-vis{margin-bottom:28px}
+  .about2-vis .v1{aspect-ratio:4/3}
+  .about2-vis .v2{aspect-ratio:1;border-width:6px}
+  .discover .lcard,.discover .lcard + .lcard{grid-template-columns:28px minmax(0,1fr) 84px;padding:16px 0}
+  .discover .lcard::after{content:none}
+  .discover .lcard > span{grid-template-columns:minmax(0,1fr);grid-template-areas:"eb" "b" "d"}
+  .discover .lcard img{width:84px;height:84px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @supports(animation-timeline:view()){
+    .about2-copy .eyebrow::before{animation:tread-in linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+  }
+}
