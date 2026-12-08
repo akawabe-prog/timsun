@@ -1,6 +1,6 @@
 <!--title: TIMSUN(ティムソン)日本公式サイト|毎日を、もっと先へ。二輪用タイヤ-->
 <!--desc: 2006年創業、60以上の国と地域で使われる二輪タイヤブランドTIMSUN(ティムソン)の日本公式サイト。お乗りのバイクに合うタイヤを車種・型式・サイズから探せます。日本総代理店 株式会社カスタムジャパン。-->
-<!--anchors: #find タイヤを探す | #items 注目のタイヤ | #lineup シリーズ | #shg ストリートハイグリップ | #usecase 使い方から選ぶ | #movies ムービー | #discover TIMSUNを知る | #events イベント | #newsBlock ニュース | #magazine 読みもの-->
+<!--anchors: #find タイヤを探す | #items 注目のタイヤ | #shg ストリートハイグリップ | #movies ムービー | #discover TIMSUNを知る | #newsBlock ニュース・イベント | #magazine 読みもの-->
 <!--css: /assets/css/top.css-->
 <!--js: /assets/js/top.js-->
 <!-- HERO: 本国の映像だけで見せる(文字は重ねない) -->
@@ -80,13 +80,15 @@
   </div>
 </section>
 
-<!-- タイヤを探す -->
+<!-- タイヤを探す: 車種・サイズ・シリーズ・使い方の4つのタブ(シリーズと使い方は以前は別のセクション) -->
 <section class="finder-sec" id="find">
   <div class="wrap">
     <div class="finder" role="search">
       <div class="finder-tabs" role="tablist">
         <button role="tab" aria-selected="true" aria-controls="fBody" id="tBody">車種から探す</button>
         <button role="tab" aria-selected="false" aria-controls="fSize" id="tSize">サイズから探す</button>
+        <button role="tab" aria-selected="false" aria-controls="fSeries" id="tSeries">シリーズから選ぶ</button>
+        <button role="tab" aria-selected="false" aria-controls="fUse" id="tUse">使い方から選ぶ</button>
       </div>
       <div class="finder-panel" id="fBody" role="tabpanel" aria-labelledby="tBody">
       <div class="fsel" data-fitselect>
@@ -115,6 +117,17 @@
         <button class="btn no-arrow" type="submit">検索</button>
         <p class="finder-links"><span class="note">サイズはタイヤのサイドウォールに「120/70-12」のように表示されています。</span></p>
       </form>
+      <div class="finder-panel fp-wide" id="fSeries" role="tabpanel" aria-labelledby="tSeries" hidden>
+        <div class="srail-wrap">
+          <div class="srail" id="seriesGrid"></div>
+          <button class="rail-btn prev" type="button" aria-label="前のシリーズ" data-rail="seriesGrid" data-dir="-1"></button>
+          <button class="rail-btn next" type="button" aria-label="次のシリーズ" data-rail="seriesGrid" data-dir="1"></button>
+        </div>
+        <p class="finder-links"><a class="link" href="/products">すべての製品を見る</a></p>
+      </div>
+      <div class="finder-panel fp-wide" id="fUse" role="tabpanel" aria-labelledby="tUse" hidden>
+        <div class="usecases" id="usecases"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -132,18 +145,6 @@
   </div>
 </section>
 
-<!-- シリーズから選ぶ -->
-<section class="sec" id="lineup">
-  <div class="wrap">
-    <div class="sec-head en-head"><h2 class="title-en">Product Series<span class="sr">走るシーンから選ぶ 9つのシリーズ</span></h2><a class="more" href="/products">すべての製品</a></div>
-    <div class="srail-wrap">
-      <div class="srail" id="seriesGrid"></div>
-      <button class="rail-btn prev" type="button" aria-label="前のシリーズ" data-rail="seriesGrid" data-dir="-1"></button>
-      <button class="rail-btn next" type="button" aria-label="次のシリーズ" data-rail="seriesGrid" data-dir="1"></button>
-    </div>
-  </div>
-</section>
-
 <!-- STREET HIGH GRIP: TIMSUNの上位ブランドとして紹介(ブランド・最新モデル・ラインアップを1つにまとめて短く) -->
 <section class="shg-brand" id="shg" aria-labelledby="shgH">
   <div class="wrap">
@@ -154,6 +155,7 @@
         <img class="shg-mark" src="/assets/img/shg-logo.webp" alt="STREET HIGH GRIP ストリートハイグリップ" width="640" height="87" loading="lazy">
         <p class="shg-copy">グリップも、ロングライフも、<br>雨の日の安心も。</p>
         <p class="shg-lead">TIMSUNの上位ブランド。グリップ力と耐摩耗性のバランス、そしてウェットグリップを追求し、素材には低燃費タイヤと同様のものを使っています。</p>
+        <p class="shg-count">ラインアップ <span class="en" id="shgCount"></span></p>
         <p class="shg-links"><a class="btn" href="/products?grade=shg">製品を見る</a><a class="link" href="/magazine?a=shg">ストリートハイグリップとは</a></p>
       </div>
       <a class="shg-latest" href="/products/ts720">
@@ -167,18 +169,6 @@
         </span>
       </a>
     </div>
-    <div class="shg-lineup">
-      <div class="shg-lineup-head"><h3 class="shg-lineup-h"><span class="sr">ストリートハイグリップのラインアップ</span><span class="en" id="shgCount"></span></h3><a class="more" href="/products?grade=shg">製品一覧</a></div>
-      <div class="rail" id="shgRail"><p class="loading">製品情報を読み込んでいます</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 使い方から選ぶ(By Riding Style) -->
-<section class="sec" id="usecase">
-  <div class="wrap">
-    <div class="sec-head en-head"><h2 class="title-en">By Riding Style<span class="sr">使い方から選ぶ</span></h2><a class="more" href="/fitment">車種から探す</a></div>
-    <div class="usecases" id="usecases"></div>
   </div>
 </section>
 
@@ -224,32 +214,25 @@
   </div>
 </section>
 
-<!-- イベント(サムネイル)とニュース(一覧)を分けて表示 -->
-<section class="sec dark ev-sec" id="events" aria-label="イベント">
+<!-- ニュースとイベント: 1つにまとめてタブで切り替える(以前はイベント・ニュースで別のセクション) -->
+<section class="sec" id="newsBlock" aria-labelledby="newsH">
   <div class="wrap">
-    <div class="sec-head en-head"><h2 class="title-en">Events<span class="sr">イベント</span></h2><a class="more" href="/news#events">イベント一覧</a></div>
-    <div class="srail-wrap">
-      <div class="ev-rail" id="eventGrid"></div>
-      <button class="rail-btn prev" type="button" aria-label="前のイベント" data-rail="eventGrid" data-dir="-1"></button>
-      <button class="rail-btn next" type="button" aria-label="次のイベント" data-rail="eventGrid" data-dir="1"></button>
+    <div class="sec-head en-head"><h2 class="title-en" id="newsH">News &amp; Events<span class="sr">ニュースとイベント</span></h2><a class="more" id="newsMore" href="/news">ニュース一覧</a></div>
+    <div class="ltabs" role="tablist" aria-label="ニュースとイベント">
+      <button role="tab" aria-selected="true" aria-controls="pNews" id="tNews" data-more="/news" data-more-t="ニュース一覧">ニュース</button>
+      <button role="tab" aria-selected="false" aria-controls="pEvents" id="tEvents" data-more="/news#events" data-more-t="イベント一覧">イベント</button>
     </div>
-  </div>
-</section>
-
-<!-- ニュース -->
-<section class="sec" id="newsBlock" aria-label="ニュース">
-  <div class="wrap">
-    <div class="sec-head en-head"><h2 class="title-en">News<span class="sr">ニュース</span></h2><a class="more" href="/news">ニュース一覧</a></div>
-    <ul class="newslist" id="newsList"></ul>
-    <p class="ig"><a class="link" href="https://www.instagram.com/timsun_japan_gram/" target="_blank" rel="noopener">Instagramをフォロー @timsun_japan_gram</a></p>
-  </div>
-</section>
-
-<!-- タイヤの読みもの(Magazine) -->
-<section class="sec alt" id="magazine">
-  <div class="wrap">
-    <div class="sec-head en-head"><h2 class="title-en">Magazine<span class="sr">タイヤの読みもの</span></h2><a class="more" href="/magazine">記事一覧</a></div>
-    <div class="mag-grid" id="magGrid"></div>
+    <div id="pNews" role="tabpanel" aria-labelledby="tNews">
+      <ul class="newslist" id="newsList"></ul>
+      <p class="ig"><a class="link" href="https://www.instagram.com/timsun_japan_gram/" target="_blank" rel="noopener">Instagramをフォロー @timsun_japan_gram</a></p>
+    </div>
+    <div class="ev-sec" id="pEvents" role="tabpanel" aria-labelledby="tEvents" hidden>
+      <div class="srail-wrap">
+        <div class="ev-rail" id="eventGrid"></div>
+        <button class="rail-btn prev" type="button" aria-label="前のイベント" data-rail="eventGrid" data-dir="-1"></button>
+        <button class="rail-btn next" type="button" aria-label="次のイベント" data-rail="eventGrid" data-dir="1"></button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -270,5 +253,13 @@
       <small class="cta-s">よくあるご質問、タイヤの基礎知識、カタログ、お問い合わせ。</small>
       <span class="cta-go">サポートへ</span>
     </a>
+  </div>
+</section>
+
+<!-- タイヤの読みもの(Magazine) -->
+<section class="sec alt" id="magazine">
+  <div class="wrap">
+    <div class="sec-head en-head"><h2 class="title-en">Magazine<span class="sr">タイヤの読みもの</span></h2><a class="more" href="/magazine">記事一覧</a></div>
+    <div class="mag-grid" id="magGrid"></div>
   </div>
 </section>
