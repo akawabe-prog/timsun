@@ -1,4 +1,4 @@
-// TIMSUN TOP: 注目のタイヤ・シリーズ一覧・注目製品・使い方から選ぶ・取扱店数・ニュース・読みもの
+// TIMSUN TOP: タイヤを探す(車種・サイズ・シリーズ・使い方のタブ)・注目のタイヤ・ストリートハイグリップ・取扱店数・ニュースとイベント・読みもの
 import { fetchCatalog, fetchFitmentIndex } from './cj-api.js';
 import { SERIES, PATTERNS, NEWS, NEWS_CAT, ARTICLES, USECASES, MOVIES, FEATURED, NEW_PATTERNS, baseOf, sizeOf, parseSize, isSHG } from './data.js';
 import { esc, yen, reveal, IMG, eventCard, extAttr, siteData, productURL } from './site.js';
@@ -36,19 +36,11 @@ document.querySelectorAll('.rail-btn').forEach((b) => b.addEventListener('click'
   const r = document.getElementById(b.dataset.rail || 'itemsRail'); r.scrollBy({ left: Number(b.dataset.dir) * r.clientWidth * 0.75, behavior: 'smooth' });
 }));
 
-// ── STREET HIGH GRIP のラインアップ(上位グレードの全パターン) ──
+// ── STREET HIGH GRIP: バナーの中に、ラインアップのパターン数・サイズ数だけを出す(製品の列は「注目のタイヤ」1本にまとめた) ──
 function renderShg(pats) {
-  const list = [...pats.values()].filter((p) => p.shg)
-    .sort((a, b) => Number(NEW_PATTERNS.includes(b.id)) - Number(NEW_PATTERNS.includes(a.id)) || SERIES.findIndex((s) => s.id === a.s) - SERIES.findIndex((s) => s.id === b.s));
-  const sizes = list.reduce((n, p) => n + p.sizes, 0);
-  document.getElementById('shgCount').textContent = `${list.length}パターン・${sizes}サイズ`;
-  document.getElementById('shgRail').innerHTML = list.map((p) => {
-    const s = SERIES.find((x) => x.id === p.s);
-    return `<a class="icard" href="${productURL(p.id)}">
-      <span class="ph"><img src="${esc(angleImg(p.id, IMG + p.img))}" alt="TIMSUN ${p.id}" width="320" height="320" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(IMG + p.img)}'"><span class="badges">${NEW_PATTERNS.includes(p.id) ? '<span class="tag badge-new">NEW</span>' : ''}</span></span>
-      <span class="meta"><b class="nm">${p.id}</b><span class="srs">${esc(s?.ja || '')}・${p.sizes}サイズ</span>${p.from ? `<span class="pr"><small>希望小売価格</small> ${yen(p.from)}〜<small>(税込・1本)</small></span>` : ''}</span>
-    </a>`;
-  }).join('');
+  const list = [...pats.values()].filter((p) => p.shg);
+  const el = document.getElementById('shgCount');
+  if (el && list.length) el.textContent = `${list.length}パターン・${list.reduce((n, p) => n + p.sizes, 0)}サイズ`;
 }
 
 // ── 使い方から選ぶ(By Riding Style) ──
@@ -189,11 +181,16 @@ if (video) {
   go(0); syncPause(); play();
 })();
 
-// 検索パネルのタブ
-const tabs = [...document.querySelectorAll('.finder-tabs [role=tab]')];
-tabs.forEach((t) => t.addEventListener('click', () => {
-  tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
-}));
+// タブ(タイヤを探す: 車種・サイズ・シリーズ・使い方 / ニュースとイベント)。
+// data-more のあるタブは、見出し横の「一覧」リンクの行き先と文字も切り替える
+document.querySelectorAll('[role=tablist]').forEach((list) => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+    const more = t.dataset.more && document.getElementById('newsMore');
+    if (more) { more.href = t.dataset.more; more.textContent = t.dataset.moreT; }
+  }));
+});
 
 // サイズ検索の選択肢(TIMSUNの取扱サイズから作る)
 function fillSizeSelects(items) {
