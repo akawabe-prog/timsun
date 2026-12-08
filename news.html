@@ -82,18 +82,28 @@
   </div>
 </section>
 <script type="module">
-import { NEWS, NEWS_CAT } from '/assets/js/data.js';
+import { NEWS } from '/assets/js/data.js';
 import { esc, eventCard } from '/assets/js/site.js';
-document.getElementById('eventGrid').innerHTML = NEWS.filter((n) => n.c === 'event').map(eventCard).join('');
+import { newsList, CATS } from '/assets/js/news-live.js';
+// 先に data.js の過去分を出し、CMS(WordPress)の記事が取れたら差し替える
+let ALL = NEWS, cur = '';
 const list = document.getElementById('news');
-const render = (c) => { list.innerHTML = NEWS.filter((n) => n.c !== 'event' && (!c || n.c === c)).map((n) => `
-  <li><a href="${esc(n.u)}" target="_blank" rel="noopener"><time>${esc(n.d)}</time><span class="tag${n.c === 'product' ? ' shg' : ' muted'}">${NEWS_CAT[n.c]}</span><span class="t">${esc(n.t)}</span></a></li>`).join(''); };
+const render = (c) => { cur = c; list.innerHTML = ALL.filter((n) => n.c !== 'event' && (!c || n.c === c)).map((n) => `
+  <li><a href="${esc(n.u)}" target="_blank" rel="noopener"><time>${esc(n.d)}</time><span class="tag${n.c === 'product' ? ' shg' : ' muted'}">${CATS[n.c]}</span><span class="t">${esc(n.t)}</span></a></li>`).join(''); };
+const draw = () => {
+  document.getElementById('eventGrid').innerHTML = ALL.filter((n) => n.c === 'event').map(eventCard).join('');
+  // 「お知らせ」の記事があるときだけ、その絞り込みボタンを出す
+  const f = document.getElementById('filters');
+  if (ALL.some((n) => n.c === 'news') && !f.querySelector('[data-c="news"]')) f.insertAdjacentHTML('beforeend', '<button type="button" data-c="news" aria-pressed="false">お知らせ</button>');
+  render(cur);
+};
 document.getElementById('filters').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#filters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   render(b.dataset.c);
 });
-render('');
+draw();
+newsList().then((l) => { ALL = l; draw(); });
 </script>
 </main>
 <footer class="ft">

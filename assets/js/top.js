@@ -3,6 +3,7 @@ import { fetchCatalog, fetchFitmentIndex } from './cj-api.js';
 import { SERIES, PATTERNS, NEWS, NEWS_CAT, ARTICLES, USECASES, MOVIES, FEATURED, NEW_PATTERNS, baseOf, sizeOf, parseSize, isSHG } from './data.js';
 import { esc, yen, reveal, IMG, eventCard, siteData, productURL } from './site.js';
 import { mountFitSelect } from './fitselect.js';
+import { newsList, CATS } from './news-live.js';
 
 // ── 注目のタイヤ(Featured Tyres): 型番ごとのカードを横に流す。売れ筋データがないため「人気」バッジは付けない ──
 const fmtDate = (d) => { const [y, m, day] = d.split('-').map(Number); return `${y}年${m}月${day}日`; };
@@ -130,19 +131,19 @@ async function renderShops() {
 }
 
 // ヒーロー下部の帯: 最新ニュース1件
-function renderHeroNews() {
-  const n = NEWS[0]; const a = document.getElementById('heroNews'); if (!n || !a) return;
+function renderHeroNews(list = NEWS) {
+  const n = list[0]; const a = document.getElementById('heroNews'); if (!n || !a) return;
   a.href = n.u; a.target = '_blank'; a.rel = 'noopener';
   a.querySelector('time').textContent = n.d;
   a.querySelector('.hb-title').textContent = n.t;
 }
 
 // イベント(サムネイル・新しい順に4件)とニュース(イベント以外・新しい順に4件)を分けて表示
-function renderNews() {
-  document.getElementById('eventGrid').innerHTML = NEWS.filter((n) => n.c === 'event').slice(0, 6).map(eventCard).join('');
-  document.getElementById('newsList').innerHTML = NEWS.filter((n) => n.c !== 'event').slice(0, 4).map((n) => `
+function renderNews(list = NEWS) {
+  document.getElementById('eventGrid').innerHTML = list.filter((n) => n.c === 'event').slice(0, 6).map(eventCard).join('');
+  document.getElementById('newsList').innerHTML = list.filter((n) => n.c !== 'event').slice(0, 4).map((n) => `
     <li><a href="${esc(n.u)}" target="_blank" rel="noopener">
-      <time>${esc(n.d)}</time><span class="tag${n.c === 'product' ? ' shg' : ' muted'}">${NEWS_CAT[n.c]}</span><span class="t">${esc(n.t)}</span>
+      <time>${esc(n.d)}</time><span class="tag${n.c === 'product' ? ' shg' : ' muted'}">${CATS[n.c]}</span><span class="t">${esc(n.t)}</span>
     </a></li>`).join('');
 }
 
@@ -209,6 +210,8 @@ renderShops();
 renderNews();
 renderMovies();
 renderHeroNews();
+// CMS(WordPress)の新しい記事を取って、イベント・ニュース・ヒーロー下の帯を最新にする
+newsList().then((list) => { renderNews(list); renderHeroNews(list); });
 mountFitSelect(document.querySelector('[data-fitselect]'));
 
 // 適合データのある車種数(バナーの数字を実データで更新。100単位で切り捨て)
