@@ -275,3 +275,86 @@
 .mv:hover .mv-cap b{color:#fff}
 @media(max-width:900px){.mv-row{gap:10px}.mv-cap b{font-size:13px}.mv-go{display:none}}
 @media(max-width:520px){.mv-cap b,.mv.tall .mv-cap b{font-size:11.5px}.mv-tag{top:8px;left:8px;font-size:9px}.mv-play{display:none}}
+
+/* ── 2026.12 角丸を減らす見直し(注目のタイヤ・シリーズ・ストリートハイグリップ・TIMSUNとは・読みもの) ──
+   カードの枠・影・角丸をやめ、四角い写真と罫線で区切る。ストリートハイグリップは画面幅いっぱいのバナーにする */
+#items .more::after,#lineup .more::after,#shg .more::after,#discover .more::after,#magazine .more::after{border-radius:0}
+.icard .tag,.mcard .tag,.shg-brand .tag{border-radius:0}
+.shg-brand .btn,#discover .btn{border-radius:0}
+
+/* 横に流れるタイヤ: 枠のない白い正方形の写真 + 下に文字。乗せると写真が少し寄り、下に緑の線 */
+.rail{gap:20px}
+.icard{border:0;border-radius:0;background:transparent;overflow:visible}
+.icard:hover{transform:none;border-color:transparent;box-shadow:none}
+.icard .ph{display:block;overflow:hidden;padding:18px;background:#fff}
+.icard .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--g);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.icard:hover .ph::after{transform:scaleX(1)}
+.icard .ph img{transition:transform .5s var(--ease)}
+.icard:hover .ph img{transform:scale(1.04)}
+.icard .badges{left:0;top:0;gap:0}
+.icard .meta{padding:14px 0 0}
+.icard .nm{font-size:22px}
+.rail-btn{width:44px;height:44px;border-radius:0;border:0;background:var(--ink);box-shadow:none;transition:background .2s}
+.rail-btn:hover{background:var(--g-ink)}
+.rail-btn::before{border-color:#fff}
+.rail-btn.prev{left:-22px}.rail-btn.next{right:-22px}
+
+/* シリーズ: 角丸なし・すき間を詰めて1枚の帯に見せる */
+.srail{gap:4px}
+.stile{border-radius:0}
+.stile-no{font-family:var(--mono);letter-spacing:.12em}
+
+/* TIMSUNとは: 角丸なし・すき間を細く。入口は箱をやめて罫線で3つに区切る */
+.about2,.about2-vis{gap:4px}
+.about2{margin-bottom:0}
+.about2-copy{border-radius:0;box-shadow:inset 4px 0 0 var(--g)}
+.about2-vis img{border-radius:0}
+.discover{gap:0;margin-top:clamp(28px,3vw,40px);border-top:1px solid var(--ink)}
+.discover .lcard{grid-template-columns:112px 1fr;padding:22px 24px 22px 0;border:0;border-radius:0;background:transparent}
+.discover .lcard + .lcard{padding-left:24px;border-left:1px solid var(--line)}
+.discover .lcard:hover{transform:none;box-shadow:none}
+.discover .lcard:hover b{color:var(--g-ink)}
+.discover .lcard img{width:112px;height:112px;border-radius:0}
+@media(max-width:1000px){
+  .discover .lcard,.discover .lcard + .lcard{padding:18px 0;border-left:0}
+  .discover .lcard + .lcard{border-top:1px solid var(--line)}
+}
+
+/* 読みもの: 箱をやめ、番号と罫線で並べる(雑誌の目次のように) */
+.mag-grid{counter-reset:mg;gap:0 clamp(24px,3vw,48px);border-top:1px solid var(--ink)}
+.mcard{gap:10px;padding:24px 0 28px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.mcard:hover{transform:none;border-color:var(--line);box-shadow:none}
+.mcard::before{counter-increment:mg;content:counter(mg,decimal-leading-zero);font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--sub)}
+.mcard .tag{height:auto;padding:0;background:transparent;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--g-ink)}
+.mcard .tag.shg{color:var(--g-ink)}
+.mcard b{font-size:17px;transition:color .2s}
+.mcard:hover b{color:var(--g-ink)}
+
+/* ストリートハイグリップ: 上半分を画面幅いっぱいの暗いバナー(トレッドの写真)にする。ラインアップはその下の白地 */
+.shg-brand{padding:0 0 clamp(56px,6vw,88px);background:var(--paper)}
+.shg-brand::before{z-index:3}
+.shg-brand::after{content:none}
+.shg-top{position:relative;isolation:isolate;min-height:min(88vh,800px);margin-inline:calc(50% - 50vw);padding:clamp(72px,9vw,128px) calc(50vw - 50%);grid-template-columns:1.1fr 1fr;color:#fff;background:#0b0d0a}
+.shg-top::before{content:"";position:absolute;inset:0;z-index:-2;background:url(/assets/img/banner/tread.webp) 70% 50%/cover no-repeat}
+.shg-top::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,10,7,.94) 0%,rgba(8,10,7,.82) 42%,rgba(8,10,7,.35) 100%)}
+.shg-top .eyebrow{color:var(--g-glow)}
+.shg-top .shg-mk{color:#fff}
+.shg-top .shg-mk.shg-mark{--h:clamp(44px,6vw,78px)}
+.shg-copy{font-size:clamp(30px,4vw,54px);line-height:1.3}
+.shg-top .shg-lead{color:#cfd5cb;font-size:15px}
+.shg-top .link{color:var(--g-glow)}
+.shg-latest{grid-template-columns:180px 1fr;padding:20px;border:1px solid rgba(255,255,255,.2);border-radius:0;background:rgba(10,12,9,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.shg-latest:hover{transform:none;border-color:var(--g-glow);box-shadow:none}
+.shg-latest-ph{border-radius:0;background:#fff}
+.shg-new{color:#aab3a6}
+.shg-latest-copy small{color:#c9d0c5}
+.shg-latest-spec span + span::before{color:rgba(255,255,255,.3)}
+.shg-latest .link{color:var(--g-glow)}
+.shg-lineup{margin-top:clamp(40px,5vw,64px)}
+.shg-lineup-head{padding-top:0;border-top:0}
+.shg-lineup-h .en{font-size:15px}
+.shg-brand .icard .ph{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.shg-latest-spec{flex-wrap:wrap;gap:4px 16px}
+.shg-latest-spec span{white-space:nowrap}
+@media(max-width:900px){.shg-top{grid-template-columns:1fr;min-height:0;padding-block:64px}}
+@media(max-width:480px){.shg-latest{grid-template-columns:96px 1fr;padding:14px}}
