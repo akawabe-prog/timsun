@@ -227,7 +227,8 @@ mountFitSelect(document.querySelector('[data-fitselect]'));
 })();
 
 // ── ムービー: 各段の高さをそろえ、横幅いっぱいに敷き詰める(横長は大きく、縦長は同じ高さで細く)。
-// 画面に入っている間だけ無音で再生する ──
+// 画面に入っている間だけ無音で再生する。TOPではミスターティムソンのメイン動画1本だけを、横幅いっぱいに出す ──
+const TOP_MOVIES = MOVIES.filter((m) => m.id === 'mr-timsun');
 function renderMovies() {
   const grid = document.getElementById('movieGrid');
   const ar = (m) => (m.v ? 9 / 16 : 16 / 9);
@@ -251,10 +252,10 @@ function renderMovies() {
     const rows = []; let row = [], sum = 0;
     if (w <= 600) {
       // スマホ: 横長は1本ずつ全幅、縦長は2本並べて1段に(細くなりすぎないように)
-      const tall = MOVIES.filter((m) => m.v);
-      MOVIES.forEach((m) => { if (!m.v) rows.push([m]); else if (m === tall[0]) rows.push(tall); });
+      const tall = TOP_MOVIES.filter((m) => m.v);
+      TOP_MOVIES.forEach((m) => { if (!m.v) rows.push([m]); else if (m === tall[0]) rows.push(tall); });
     } else {
-      MOVIES.forEach((m) => {
+      TOP_MOVIES.forEach((m) => {
         row.push(m); sum += ar(m);
         if (sum * target >= w * 0.92) { rows.push(row); row = []; sum = 0; }
       });
@@ -262,7 +263,7 @@ function renderMovies() {
     }
     grid.innerHTML = rows.map((r) => {
       const s = r.reduce((a, m) => a + ar(m), 0);
-      const full = w / s <= target * (r.every((m) => m.v) ? 1 : 1.3); // 本数が少ない段・縦長だけの段は引き伸ばさない
+      const full = TOP_MOVIES.length === 1 || w / s <= target * (r.every((m) => m.v) ? 1 : 1.3); // 本数が少ない段・縦長だけの段は引き伸ばさない
       return `<div class="mv-row"${full ? '' : ` style="max-width:${Math.round(s * target)}px"`}>${r.map(card).join('')}</div>`;
     }).join('');
     watch();
