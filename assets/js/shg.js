@@ -4,6 +4,8 @@
 // 数値はカタログ・商品画像に書かれているもの。グラフの線はカタログの図をなぞった概形。
 // CSS(shg.css)はこのモジュールが読み込む。products.js が import し、ロゴ画像があるページでは site.js が読み込む。
 
+import { MODELS, shgModel } from './shg-models.js';
+
 const css = document.createElement('link');
 css.rel = 'stylesheet';
 css.href = new URL('../css/shg.css', import.meta.url).href;
@@ -12,7 +14,9 @@ document.head.appendChild(css);
 // 商品マスターの4枚目以降のうち、ストリートハイグリップ共通の2枚(「耐久性と地球環境」と「プレミアムなおもてなし」)。
 // SHGの全商品で、4枚目以降の最後の2枚(1枚しか無い商品はその1枚)がこの共通画像になっている(2026年12月に全商品の画像を照合)。
 // 製品ページの「製品の特長」ではこの分を出さず、文字とグラフの紹介ブロックに置き換える
-export const withoutShgCommon = (list) => list.slice(0, Math.max(0, list.length - 2));
+// 型番ごとの特長を文字とグラフで組み直してある型番(shg-models.js)は、残りの説明画像も出さない(紹介ブロックの前にその内容を出す)
+const PAGE_PATTERN = (() => { try { return JSON.parse(document.getElementById('site-data')?.textContent || 'null')?.pattern || null; } catch { return null; } })();
+export const withoutShgCommon = (list) => (MODELS[PAGE_PATTERN] ? [] : list.slice(0, Math.max(0, list.length - 2)));
 
 // ロゴ(ヤモリ + STREET HIGH GRIP の文字)
 export const shgMark = (cls = '') => `<span class="shg-mk ${cls}" role="img" aria-label="STREET HIGH GRIP ストリートハイグリップ"><span class="shg-mk-g" aria-hidden="true"></span><span class="shg-mk-t" aria-hidden="true">STREET HIGH GRIP</span></span>`;
@@ -67,9 +71,9 @@ const VS = [
 ];
 const GOLD = ['濡れた路面や横断歩道上でも、安定したグリップ性能を発揮', '寒い日でも安定した性能で、スムーズな走行をサポート', '長寿命設計(走行距離目安:20,000km以上)'];
 
-// 紹介ブロック。compact=true は製品ページ用(見出しを小さく、ロゴを省く)
+// 紹介ブロック。compact=true は製品ページ用(見出しを小さく、ロゴを省く)。製品ページでは、その型番の特長(shg-models.js)を先に出す
 export function shgStory({ compact = false } = {}) {
-  return `
+  return `${compact && PAGE_PATTERN ? shgModel(PAGE_PATTERN) : ''}
   <section class="shg-story${compact ? ' is-compact' : ''}" aria-labelledby="shgStoryH">
     <div class="wrap">
       <header class="shg-s-head">
