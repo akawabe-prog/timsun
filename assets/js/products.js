@@ -5,6 +5,7 @@ import { fetchFitmentIndex } from './cj-api.js';
 import { SERIES, PATTERNS, baseOf, variantOf, isSHG, sizeOf } from './data.js';
 import { esc, yen, reveal, IMG, spyAnchors, siteData, productURL } from './site.js';
 import { MAKERS } from './fittree.js';
+import { angleImg } from './thumbs.js';
 
 // 商品マスターの3枚目(本来はトレッド面)に、性能の説明画像が入っている商品画像。
 // 製品ページの写真(サムネイル)とトレッドパターン欄には使わない。新しい型番で同じことが起きたらここに足す
@@ -16,26 +17,7 @@ const NOT_TIRE_IMGS = new Set([
   '/items/29496099_3.jpg',   // TS880R 同上
 ]);
 
-// 一覧カードのサムネイル: 向きをそろえるため、現行公式サイト(timsun-japan.com)の斜め向きの写真を使う。
-// 無い型番(TS720・TS860・TS870・TS980)と、読み込めなかったときは商品マスターの1枚目
-const ANGLE_BASE = 'https://www.timsun-japan.com/wp-content/uploads/';
-const ANGLE = {
-  TS600: '2019/11/TS-600-1.jpg', TS602: '2019/11/TS-602-1.jpg', TS605: '2019/11/TS-605-1.jpg', TS606: '2019/11/TS-606-1.jpg',
-  TS607: '2019/11/TS-607-1.jpg', TS608: '2019/11/TS-608-1.jpg', TS613: '2019/11/TS-613F-1.jpg', TS615: '2019/11/TS-615-1.jpg',
-  TS616: '2019/11/TS-616-1.jpg', TS622: '2019/11/TS-622-1.jpg', TS626: '2019/11/TS-626-1.jpg', TS628: '2019/11/TS-628-1.jpg',
-  TS629: '2019/11/TS-629-1.jpg', TS633: '2019/11/TS-633-1.jpg', TS636: '2019/11/TS-636-1.jpg', TS645: '2019/11/TS-645-1.jpg',
-  TS646: '2019/11/TS-646-1.jpg', TS647: '2019/11/TS-647-1.jpg', TS649: '2019/11/TS-649-1.jpg', TS652: '2019/11/TS-652-1.jpg',
-  TS659: '2019/11/TS-659F-1.jpg', TS660: '2019/11/TS-660-1.jpg', TS667: '2019/11/TS-667-1.jpg', TS677: '2019/11/TS-677-1.jpg',
-  TS680: '2019/11/TS-680-1.jpg', TS681: '2019/11/TS-681-1.jpg', TS685: '2019/11/TS-685-1.jpg', TS689: '2019/11/TS-689-1.jpg',
-  TS690: '2023/06/TS690R.jpg', TS692: '2019/11/TS-692-1.jpg', TS697: '2019/11/TS-697-1.jpg', TS703: '2019/11/TS-703-1.jpg',
-  TS707: '2019/11/TS-707F-1.jpg', TS708: '2019/11/TS-708A-1.jpg', TS712: '2021/07/TS712R.jpg', TS717: '2019/11/TS-717.jpg',
-  TS800: '2021/07/TS800A.jpg', TS801: '2019/11/TS-801-1.jpg', TS802: '2019/11/TS-802-1.jpg', TS808: '2019/11/TS-808-1.jpg',
-  TS809: '2019/11/TS-809-1.jpg', TS818: '2019/11/TS-818-1.jpg', TS819: '2019/11/TS-819-1.jpg', TS822: '2019/11/TS-822-1.jpg',
-  TS823: '2019/11/TS-823-1.jpg', TS825: '2019/11/TS-825-1.jpg', TS826: '2019/11/TS-826-1.jpg', TS828: '2019/11/TS-828-1.jpg',
-  TS829: '2019/11/TS-829-1.jpg', TS833: '2019/11/TS-833-1.jpg', TS835: '2022/04/TS835F.jpg', TS871: '2020/08/TS871R.jpg',
-  TS880: '2023/06/TS880R.jpg',
-};
-const thumbOf = (p) => (ANGLE[p.id] ? ANGLE_BASE + ANGLE[p.id] : `${IMG}${p.img}`);
+const thumbOf = (p) => angleImg(p.id, `${IMG}${p.img}`);   // 製品カードの写真(thumbs.js)
 
 const $ = (s) => document.querySelector(s);
 const isSet = (h) => !!h.m?.set || /^【セット品】/.test(h.name);
