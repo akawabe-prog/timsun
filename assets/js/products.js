@@ -139,23 +139,61 @@ function renderList(pats) {
   const bySeries = (sid) => [...pats.values()].filter((p) => p.s === sid)
     .sort((a, b) => Number(b.shg) - Number(a.shg) || a.id.localeCompare(b.id));
   const series = SERIES.filter((s) => bySeries(s.id).length);
-  $('#snav').innerHTML = series.map((s) => `<a href="#${s.id}">${esc(s.ja)}<small>${bySeries(s.id).length}</small></a>`).join('');
-  $('#seriesList').innerHTML = series.map((s, i) => `
-    <section class="series-sec${i % 2 ? ' alt' : ''}" id="${s.id}">
-      <div class="wrap">
-        <header class="series-head">
-          ${s.img ? `<img src="${s.img}" alt="" width="346" height="500" loading="lazy">` : '<span class="biz en">JAPAN<br>ONLY</span>'}
-          <div>
-            <p class="eyebrow">Series ${String(SERIES.indexOf(s) + 1).padStart(2, '0')}</p>
+  // シリーズは右に縦に並べ、スクロールに合わせて「いま見ているシリーズ」の表示を自動で切り替える。PCは左の一覧、スマホは上のタブ
+  const no = (s) => String(SERIES.indexOf(s) + 1).padStart(2, '0');
+  $('#snav').innerHTML = series.map((s) => `<a href="#${s.id}">${esc(s.ja)}</a>`).join('');
+  $('#seriesList').innerHTML = `<div class="wrap sw">
+    <nav class="sw-nav" aria-label="シリーズ">${series.map((s) => `
+      <a href="#${s.id}"><span class="no mono">${no(s)}</span><span><b class="en">${esc(s.en)}</b><small>${esc(s.ja)}</small></span></a>`).join('')}
+    </nav>
+    <div class="sw-body">${series.map((s) => `
+      <section class="series-sec" id="${s.id}">
+        <header class="sw-hero">
+          <div class="sw-hero-t">
+            <p class="eyebrow">Series ${no(s)}</p>
             <h2 class="h2"><span class="en">${esc(s.en)}</span><small>${esc(s.ja)}</small></h2>
             <p class="lead">${esc(s.lead)}</p>
           </div>
+          <span class="sw-hero-ph">${s.img ? `<img src="${s.img}" alt="" width="346" height="500" loading="lazy">` : '<span class="biz en">JAPAN<br>ONLY</span>'}</span>
         </header>
         <div class="pts">${bySeries(s.id).map(patternCard).join('')}</div>
-      </div>
-    </section>`).join('');
+      </section>`).join('')}
+    </div>
+  </div>`;
   reveal(document.querySelectorAll('#seriesList .rv'));
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  mountSeriesSwitch(series.map((s) => s.id));
+}
+
+// いま見ているシリーズを、左の一覧(PC)と上のタブ(スマホ)に示す。下にスクロールすると自動で次のシリーズに切り替わる。
+// 項目を押すとそのシリーズまで移動する。URLの #scooter などでも移動できる(TOPやメニューからのリンク)。履歴は増やさない
+function mountSeriesSwitch(ids) {
+  const links = [...document.querySelectorAll('#snav a, .sw-nav a')];
+  const off = () => 68 + (document.querySelector('.snav')?.offsetHeight || 0) + 16;   // ヘッダーと、スマホのタブの高さ
+  let cur = null;
+  const mark = (id) => {
+    if (id === cur) return; cur = id;
+    links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${id}`)));
+    // スマホのタブ: いまの項目が見える位置まで横に送る
+    const box = $('#snav'); const t = box.querySelector('[aria-current="true"]');
+    if (t && box.clientWidth) box.scrollLeft += t.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - t.offsetWidth) / 2;
+  };
+  const go = (id) => scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + scrollY - off() });
+  const spy = () => {
+    // 次のシリーズの見出しが画面の上から4割の位置まで来たら切り替える。ページの最後まで来たら最後のシリーズ
+    const line = Math.max(off() + 8, innerHeight * 0.4); let id = ids[0];
+    for (const x of ids) if (document.getElementById(x).getBoundingClientRect().top <= line) id = x;
+    mark(id);
+  };
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    history.replaceState(null, '', `#${id}`);
+    go(id);
+  }));
+  addEventListener('scroll', spy, { passive: true });
+  spy();
+  const h = location.hash.slice(1);
+  if (ids.includes(h) && document.getElementById(h).offsetParent) go(h);
 }
 
 // ── パターン詳細 ──
