@@ -1,7 +1,7 @@
 // TIMSUN TOP: タイヤを探す(車種・サイズ・シリーズ・使い方のタブ)・注目のタイヤ・ストリートハイグリップ・取扱店数・ニュースとイベント・読みもの
 import { fetchCatalog, fetchFitmentIndex } from './cj-api.js';
 import { SERIES, PATTERNS, NEWS, NEWS_CAT, ARTICLES, USECASES, MOVIES, FEATURED, NEW_PATTERNS, baseOf, sizeOf, parseSize, isSHG } from './data.js';
-import { esc, yen, reveal, IMG, eventCard, extAttr, siteData, productURL } from './site.js';
+import { esc, yen, reveal, IMG, eventCard, extAttr, siteData, productURL, spyAnchors } from './site.js';
 import { mountFitSelect } from './fitselect.js';
 import { newsList, CATS } from './news-live.js';
 import { angleImg } from './thumbs.js';
@@ -166,7 +166,27 @@ if (video) {
   go(0); syncPause(); play();
 })();
 
-// タブ(タイヤを探す: 車種・サイズ・シリーズ・使い方 / ニュースとイベント)。
+// イベントとニュースは別々のセクションで見せる。ページ側(index.html)はタブでまとめた形のままなので、表示のときに組み替える
+// (次にページを作り直すときにページ側を2つのセクションに戻し、この関数は消す)
+(function splitNewsEvents() {
+  const nb = document.getElementById('newsBlock'), pe = document.getElementById('pEvents'), pn = document.getElementById('pNews');
+  if (!nb || !pe || !pn) return;
+  const ev = document.createElement('section');
+  ev.className = 'sec dark ev-sec'; ev.id = 'events'; ev.setAttribute('aria-label', 'イベント');
+  ev.innerHTML = '<div class="wrap"><div class="sec-head en-head"><h2 class="title-en">Events<span class="sr">イベント</span></h2><a class="more" href="/news#events">イベント一覧</a></div></div>';
+  ev.firstElementChild.append(...pe.children);
+  nb.after(ev);   // ニュースが上、イベントが下
+  pe.remove(); nb.querySelector('.ltabs')?.remove();
+  pn.hidden = false; ['id', 'role', 'aria-labelledby'].forEach((a) => pn.removeAttribute(a));
+  nb.querySelector('.title-en').innerHTML = 'News<span class="sr">ニュース</span>';
+  nb.setAttribute('aria-label', 'ニュース'); nb.removeAttribute('aria-labelledby');
+  const more = document.getElementById('newsMore'); more.href = '/news'; more.textContent = 'ニュース一覧';
+  // ページ内メニュー: 「ニュース・イベント」を「ニュース」「イベント」の2つに
+  const a = document.querySelector('.anav a[href="#newsBlock"]');
+  if (a) { a.textContent = 'ニュース'; a.parentElement.insertAdjacentHTML('afterend', '<li><a href="#events">イベント</a></li>'); spyAnchors(); }
+})();
+
+// タブ(タイヤを探す: 車種・サイズ・シリーズ・使い方)。
 // data-more のあるタブは、見出し横の「一覧」リンクの行き先と文字も切り替える
 document.querySelectorAll('[role=tablist]').forEach((list) => {
   const tabs = [...list.querySelectorAll('[role=tab]')];
