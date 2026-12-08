@@ -36,6 +36,9 @@ export function spyAnchors(root = document) {
 }
 spyAnchors();
 
+// ストリートハイグリップのロゴ画像(shg-logo.webp)があるページでは、文字のロゴに置き換える(shg.js)
+if (document.querySelector('img[src*="shg-logo.webp"]')) import('./shg.js');
+
 // スクロールで表示(IntersectionObserver が無い環境でも必ず表示される)
 const io = 'IntersectionObserver' in window
   ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' })
