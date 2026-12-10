@@ -1,14 +1,25 @@
 // TIMSUN お問い合わせフォーム: 入力の確認と送信。
-// 送信は同じサーバーの contact.php が受け取り、終わったら /contact?sent=1 に戻す(SHAD JAPAN のフォームと同じ仕組み)。
+// 送信は同じサーバーの contact.php が受け取り、終わったら contact.html?sent=1 に戻す(SHAD JAPAN のフォームと同じ仕組み)。
 // PHPが動かないテストサイト(GitHub Pages)では送信しない。個人情報を外のサーバーへ送らないため
 const form = document.getElementById('cform');
 const done = document.getElementById('cfDone');
 
-// 送信が終わって戻ってきたとき: フォームを隠してお礼を出す
-if (new URLSearchParams(location.search).get('sent') === '1' && done) {
+const q = new URLSearchParams(location.search);
+// 送信が終わって戻ってきたとき(sent=1: 送信できた / done=1: 自動投稿よけで受け流した): フォームを隠してお礼を出す
+if ((q.get('sent') === '1' || q.get('done') === '1') && done) {
   done.hidden = false;
   if (form) form.hidden = true;
   done.scrollIntoView({ block: 'center' });
+}
+// 送信できずに戻ってきたとき(error=input: 入力の不備 / error=send: メールを送れなかった): フォームの上に知らせる
+if (q.get('error') && form) {
+  const text = q.get('error') === 'input'
+    ? '入力内容に不備があったため、送信できませんでした。お手数ですが、もう一度ご入力ください。'
+    : '送信できませんでした。お手数ですが、時間をおいてもう一度お試しください。';
+  const p = document.createElement('p');
+  p.className = 'cf-test'; p.setAttribute('role', 'alert'); p.textContent = text;
+  form.prepend(p);
+  p.scrollIntoView({ block: 'center' });
 }
 
 if (form && !form.hidden) {
