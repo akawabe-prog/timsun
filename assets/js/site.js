@@ -57,6 +57,15 @@ document.querySelectorAll('a[href*="490_timsun_catalog_2025.pdf"]').forEach((a) 
   document.querySelectorAll('.ft-bottom a[href$="/privacy"]').forEach((a) => { a.style.marginRight = ''; });
 }
 
+// タイヤの基礎知識は独立したページ(/basics)になった。メニューなどに残っている古いリンク(/support#basics)を差し替える
+// (全ページを書き出し直したら、ここは消してよい)
+document.querySelectorAll('a[href$="/support#basics"]').forEach((a) => { a.setAttribute('href', '/basics'); });
+// サポートページの基礎知識の欄から、新しいページへの入口(ページ側にまだ無いときだけ足す)
+{
+  const bs = document.querySelector('#basics .reasons');
+  if (bs && !document.querySelector('#basics a[href$="/basics"]')) bs.insertAdjacentHTML('afterend', '<p class="mt-m"><a class="link" href="/basics">タイヤの基礎知識を詳しく見る</a></p>');
+}
+
 // Googleタグマネージャー(GTM-M4XMB289。この中でGA4を読み込む)。本番ドメインでだけ動かす(テストサイトの閲覧を計測に混ぜない)
 // 本来は各ページの<head>に書くもの。全ページのHTMLを作り直すときに dev/build.py の HEAD へ移し、ここは消す
 if (/(^|\.)timsun-japan\.com$/.test(location.hostname) && !window.google_tag_manager) {
