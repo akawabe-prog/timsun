@@ -77,6 +77,9 @@ if (/(^|\.)timsun-japan\.com$/.test(location.hostname) && !window.google_tag_man
   document.head.appendChild(gtm);
 }
 
+// 商品詳細の写真を、スマホで左右にスワイプして切り替える(pd-swipe.js)
+if (location.pathname.includes('/products')) import('./pd-swipe.js');
+
 // ストリートハイグリップのロゴ画像(shg-logo.webp)があるページでは、文字のロゴに置き換える(shg.js)
 if (document.querySelector('img[src*="shg-logo.webp"]')) import('./shg.js');
 

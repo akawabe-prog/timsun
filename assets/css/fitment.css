@@ -113,3 +113,17 @@
 .fit-sec .fsel-msg:empty{display:none}
 @media(max-width:900px){.fit-sec .fsel{grid-template-columns:1fr}.fit-sec .fsel-msg{max-width:none}}
 .step-t span{width:4px;height:20px;border-radius:2px;background:var(--g);font-size:0;color:transparent}
+
+/* スマホ: 検索結果のカードは横並び(左に写真・右に内容)にして、1画面に複数の商品が入るようにする */
+@media(max-width:600px){
+  .tires{grid-template-columns:1fr;gap:10px}
+  .tire{grid-template-columns:116px minmax(0,1fr);grid-template-rows:auto}
+  .tire .ph{aspect-ratio:auto;display:grid;place-items:center;padding:8px;border-bottom:0;border-right:1px solid var(--line)}
+  .tire .ph img{width:100%;height:auto;aspect-ratio:1}
+  .tire .meta{gap:4px;padding:12px}
+  .tire .nm{font-size:13px;line-height:1.5}
+  .tire .sz{font-size:12px}
+  .tire .pr{font-size:18px}
+  .tire .go{margin-top:2px;font-size:12px}
+  .grp{margin-top:24px}
+}
