@@ -1,0 +1,11 @@
+/* TIMSUN 文書のページ(プライバシーポリシーなど)。共通スタイルは site.css。読みやすい幅の1段組み */
+.doc > *{max-width:800px}
+.doc p{line-height:2.05}
+.doc p + p{margin-top:14px}
+.doc-h{padding-bottom:14px;border-bottom:2px solid var(--ink);font-size:clamp(20px,2.2vw,26px);font-weight:800}
+.doc-h + p{margin-top:22px}
+.doc-h3{margin:44px 0 14px;padding-left:14px;border-left:4px solid var(--g);font-size:18px;font-weight:800;line-height:1.5}
+.doc ol{margin:12px 0 0 1.6em;line-height:2.05}
+.doc-note{font-size:14px;color:var(--sub)}
+.doc-contact{margin-top:48px;padding:24px 0 0;border-top:1px solid var(--line)}
+.doc-end{margin-top:32px!important;text-align:right}
