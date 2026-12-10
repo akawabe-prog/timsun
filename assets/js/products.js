@@ -116,6 +116,7 @@ function groupPatterns(items) {
     p.variants = [...new Set(singles.map(varOf).filter(Boolean))].sort(byVariant);
     p.sizes = new Set(singles.map(sizeKey).filter(Boolean)).size;
     p.from = prices.length ? Math.min(...prices) : null;
+    p.open = !prices.length && singles.some((h) => h.m?.msrp === 0);   // 金額が1つも無く、オープン価格のサイズがある型番は「オープン」と出す
     p.img = (singles.find((h) => h.img?.l) || p.items[0])?.img?.l;
   }
   return map;
@@ -130,7 +131,7 @@ function patternCard(p) {
       ${p.variants.length > 1 ? `<span class="vars en">${p.variants.map(esc).join(' / ')}</span>` : ''}
       <span class="d">${esc(p.d)}</span>
       ${p.reps?.length ? `<span class="reps"><small>主な車種</small>${p.reps.slice(0, 3).map(esc).join(' / ')}</span>` : ''}
-      <span class="foot"><span>${p.sizes}サイズ</span>${p.from ? `<span><small>希望小売価格</small> <span class="en">${yen(p.from)}〜</span></span>` : ''}</span>
+      <span class="foot"><span>${p.sizes}サイズ</span>${p.from ? `<span><small>希望小売価格</small> <span class="en">${yen(p.from)}〜</span></span>` : p.open ? '<span><small>希望小売価格</small> <span class="en">オープン</span></span>' : ''}</span>
     </span>
   </a>`;
 }
@@ -307,7 +308,7 @@ function renderDetail(p, pickId) {
             <p class="pd-sub"><span class="en">${esc(s.en)}</span>${esc(s.ja)}${p.variants.length > 1 ? `<span class="pd-vars en">${p.variants.map(esc).join(' / ')}</span>` : ''}</p>
           </div>
           <div class="pd-cta">
-            ${p.from ? `<p class="pd-from"><small>メーカー希望小売価格</small><span class="en">${yen(p.from)}〜</span><small>税込・1本</small></p>` : ''}
+            ${p.from ? `<p class="pd-from"><small>メーカー希望小売価格</small><span class="en">${yen(p.from)}〜</span><small>税込・1本</small></p>` : p.open ? '<p class="pd-from"><small>メーカー希望小売価格</small><span class="en pd-open">オープン</span></p>' : ''}
             <a class="btn" href="#pdSizes">サイズと価格を見る</a>
           </div>
         </div>
@@ -450,28 +451,31 @@ async function renderFit(p) {
     box.hidden = false;
     box.innerHTML = `<p class="pd-reps-h">代表車種<small>現行の人気車種から順に</small></p><ul>${repsHtml(all)}</ul>`;
   }
-  if (!fits.length) {
-    // 適合データが無いとき: マスターの代表適合車種を並べる
-    const reps = [...new Set(p.items.flatMap((h) => h.m?.fits || []))].sort((a, b) => a.localeCompare(b, 'ja'));
-    if (!reps.length) return;
-    document.getElementById('pdFitBody').innerHTML = `<div class="pd-fit-list"><ul class="${reps.length > FIT_SHOW ? 'fold' : ''}">${reps.map((b) => `<li><a href="/fitment?q=${encodeURIComponent(b.replace(/\(.*$/, ''))}">${esc(b)}</a></li>`).join('')}</ul>${reps.length > FIT_SHOW ? `<button type="button" class="btn btn-ghost pd-fit-more">${reps.length}車種をすべて表示</button>` : ''}</div>`;
-    document.querySelectorAll('.pd-fit-more').forEach((b) => b.addEventListener('click', () => { b.previousElementSibling.classList.remove('fold'); b.remove(); }));
-    document.getElementById('pdFit').hidden = false;
-    document.getElementById('pdFitNav').hidden = false;
-    return;
-  }
+  // 適合データが無いときは、マスターの代表適合車種を1つのまとまりとして並べる
+  const reps = fits.length ? [] : [...new Set(p.items.flatMap((h) => h.m?.fits || []))].sort((a, b) => a.localeCompare(b, 'ja'));
+  const groups = fits.length
+    ? fits.map((m) => ({ id: m.id, name: m.name, bodies: m.bodies, q: (b) => b, more: `${m.name}の${m.bodies.length}車種をすべて表示` }))
+    : reps.length ? [{ id: 'all', name: '適合車種', bodies: reps, q: (b) => b.replace(/\(.*$/, ''), more: `${reps.length}車種をすべて表示` }] : [];
+  if (!groups.length) return;
+  // スマホでは車種の一覧を閉じておき、メーカーを押したら開く(もう一度押すと閉じる)。PCは最初のメーカーを開いておく
+  const sp = matchMedia('(max-width:620px)');
+  const open = sp.matches ? null : groups[0].id;
   document.getElementById('pdFitBody').innerHTML = `
-    <div class="pd-fit-tabs" role="tablist">${fits.map((m, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-mk="${m.id}">${esc(m.name)}<small>${m.bodies.length}</small></button>`).join('')}</div>
-    ${fits.map((m, i) => `<div class="pd-fit-list" data-mk="${m.id}"${i ? ' hidden' : ''}>
-      <ul class="${m.bodies.length > FIT_SHOW ? 'fold' : ''}">${m.bodies.map((b) => `<li><a href="/fitment?q=${encodeURIComponent(b)}">${esc(b)}</a></li>`).join('')}</ul>
-      ${m.bodies.length > FIT_SHOW ? `<button type="button" class="btn btn-ghost pd-fit-more">${esc(m.name)}の${m.bodies.length}車種をすべて表示</button>` : ''}
+    <div class="pd-fit-tabs${fits.length ? '' : ' solo'}" role="tablist">${groups.map((m) => `<button type="button" role="tab" aria-selected="${m.id === open}" data-mk="${m.id}">${esc(m.name)}<small>${m.bodies.length}</small></button>`).join('')}</div>
+    <p class="pd-fit-hint"${open ? ' hidden' : ''}>${fits.length ? 'メーカー' : 'ボタン'}を押すと、適合する車種が表示されます。</p>
+    ${groups.map((m) => `<div class="pd-fit-list" data-mk="${m.id}"${m.id === open ? '' : ' hidden'}>
+      <ul class="${m.bodies.length > FIT_SHOW ? 'fold' : ''}">${m.bodies.map((b) => `<li><a href="/fitment?q=${encodeURIComponent(m.q(b))}">${esc(b)}</a></li>`).join('')}</ul>
+      ${m.bodies.length > FIT_SHOW ? `<button type="button" class="btn btn-ghost pd-fit-more">${esc(m.more)}</button>` : ''}
     </div>`).join('')}`;
   document.querySelectorAll('.pd-fit-more').forEach((b) => b.addEventListener('click', () => { b.previousElementSibling.classList.remove('fold'); b.remove(); }));
   document.getElementById('pdFit').hidden = false;
   document.getElementById('pdFitNav').hidden = false;
-  document.querySelectorAll('.pd-fit-tabs button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.pd-fit-tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    document.querySelectorAll('.pd-fit-list').forEach((u) => { u.hidden = u.dataset.mk !== b.dataset.mk; });
+  const tabs = [...document.querySelectorAll('.pd-fit-tabs button')];
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    const close = sp.matches && b.getAttribute('aria-selected') === 'true';
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === b && !close)));
+    document.querySelectorAll('.pd-fit-list').forEach((u) => { u.hidden = close || u.dataset.mk !== b.dataset.mk; });
+    document.querySelector('.pd-fit-hint').hidden = !close;
   }));
 }
 
@@ -488,7 +492,13 @@ function route() {
   $('#listView').hidden = !!p;
   $('#listHero').hidden = !!p;
   $('#detailView').hidden = !p;
-  if (p) { renderDetail(p, pickId); scrollTo(0, 0); dispatchEvent(new Event('scroll')); } // 上の黒い帯を隠したのでヘッダーを白に
+  if (p) {
+    renderDetail(p, pickId);
+    // #pdSizes などが付いたURLで開いたときは、その場所まで移動する。付いていなければページの先頭
+    const t = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (t && !t.hidden) t.scrollIntoView({ behavior: 'instant' }); else scrollTo(0, 0);
+    dispatchEvent(new Event('scroll'));   // 上の黒い帯を隠したのでヘッダーを白に
+  }
   else if (id) { location.replace('/products'); }   // 該当の型番が無いとき
 }
 
@@ -516,6 +526,9 @@ async function main() {
     renderList(PATS);
   }
   route();
-  addEventListener('popstate', () => location.reload());
+  // 戻る・進むで別のページ(別の型番・別のサイズ)に変わったときだけ読み込み直す。
+  // ページ内リンク(#pdSizes など)でもこのイベントが起きるので、そのときは読み込み直さない(読み込み直すとページの先頭に戻ってしまう)
+  const here = location.pathname + location.search;
+  addEventListener('popstate', () => { if (location.pathname + location.search !== here) location.reload(); });
 }
 main();

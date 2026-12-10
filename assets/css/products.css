@@ -226,3 +226,16 @@
   .sw-hero .lead{font-size:13px}
 }
 @media(max-width:620px){.sw .pts{grid-template-columns:1fr 1fr}}
+
+/* ── 2026.12 適合車種(スマホ): 車種の一覧は閉じておき、メーカーを押したら開く(もう一度押すと閉じる)。
+   開いたときは2列にして、縦に細長くならないようにする。PCはこれまでどおり最初のメーカーを開いておく ── */
+.pd-fit-hint{font-size:13px;color:var(--sub)}
+.pd-open{font-family:var(--ja)}
+@media(min-width:621px){.pd-fit-tabs.solo,.pd-fit-hint{display:none}}
+@media(max-width:620px){
+  .pd-fit-tabs{margin-bottom:12px}
+  .pd-fit-tabs button::after{content:"";width:7px;height:7px;margin-left:2px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+  .pd-fit-tabs button[aria-selected="true"]::after{transform:translateY(2px) rotate(225deg)}
+  .pd-fit-list ul{grid-template-columns:1fr 1fr}
+  .pd-fit-list a{height:100%;padding:9px 10px;font-size:13px;line-height:1.45}
+}
