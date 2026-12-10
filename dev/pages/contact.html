@@ -1,0 +1,114 @@
+<!--title: お問い合わせ|TIMSUN(ティムソン)日本公式サイト-->
+<!--desc: TIMSUN(ティムソン)タイヤへのお問い合わせフォーム。製品・適合・取扱店などのご質問に、日本総代理店 株式会社カスタムジャパンがお答えします。-->
+<!--nav: /support-->
+<!--css: /assets/css/contact.css-->
+<!--js: /assets/js/contact.js-->
+<section class="phero dark tread">
+  <div class="wrap">
+    <ol class="crumb"><li><a href="/">TOP</a></li><li><a href="/support">サポート</a></li><li>お問い合わせ</li></ol>
+    <h1 class="h1">お問い合わせ</h1>
+    <p class="lead">製品・適合・取扱店などのご質問を承ります。ご回答はTIMSUN日本総代理店 株式会社カスタムジャパンからお送りします。</p>
+  </div>
+</section>
+
+<section class="sec cf-sec">
+  <div class="wrap cf">
+    <aside class="cf-side">
+      <p class="eyebrow">Before You Ask</p>
+      <h2 class="h2">お問い合わせの前に</h2>
+      <ul class="cf-links">
+        <li><a href="/support#faq"><b>よくあるご質問</b><small>サイズの読み方、交換の目安など</small></a></li>
+        <li><a href="/fitment"><b>適合タイヤ検索</b><small>車種から合うタイヤを探す</small></a></li>
+        <li><a href="/shops"><b>取扱店を探す</b><small>ご購入・交換のご相談</small></a></li>
+      </ul>
+      <ul class="cf-notes">
+        <li>土日祝日・休業日にいただいたお問い合わせは、翌営業日以降の対応となります。</li>
+        <li>ご購入済み商品の不具合・返品交換は、ご購入店舗にお問い合わせください。</li>
+        <li>メールアドレスに誤りがあると、ご回答をお届けできません。送信前にご確認ください。</li>
+      </ul>
+    </aside>
+
+    <div class="cf-main">
+      <!-- 送信が終わったあとの表示(contact.php が /contact?sent=1 に戻す) -->
+      <div class="cf-done" id="cfDone" hidden>
+        <p class="eyebrow">Thank You</p>
+        <h2 class="h2">お問い合わせを受け付けました</h2>
+        <p>内容を確認のうえ、担当者よりご連絡いたします。土日祝日・休業日にいただいたお問い合わせは、翌営業日以降の対応となります。</p>
+        <p class="cf-done-links"><a class="btn" href="/">TOPへ戻る</a><a class="link" href="/support#faq">よくあるご質問</a></p>
+      </div>
+
+      <form class="cf-form" id="cform" action="contact.php" method="post" novalidate>
+        <p class="cf-req-note"><span class="cf-req">必須</span>の項目は必ずご入力ください。</p>
+        <!-- 自動投稿よけ(人には見えない欄。入力があれば受け付けない) -->
+        <div class="cf-hp" aria-hidden="true"><label>ウェブサイト<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="cf-field" data-field>
+          <label for="topic">お問い合わせ種別<span class="cf-req">必須</span></label>
+          <select class="cf-in" id="topic" name="topic" required>
+            <option value="">選択してください</option>
+            <option value="product">製品について(サイズ・仕様・使い方)</option>
+            <option value="fit">適合について(車種に合うタイヤ)</option>
+            <option value="buy">ご購入・取扱店について</option>
+            <option value="trouble">ご購入済み商品の不具合・返品交換について</option>
+            <option value="dealer">販売店として取り扱いたい</option>
+            <option value="other">取材・その他</option>
+          </select>
+          <p class="cf-err">お問い合わせ種別を選択してください。</p>
+          <p class="cf-ctx" id="ctxbox" hidden></p>
+        </div>
+
+        <div class="cf-row">
+          <div class="cf-field" data-field>
+            <label for="name">お名前<span class="cf-req">必須</span></label>
+            <input class="cf-in" id="name" name="name" type="text" autocomplete="name" placeholder="山田 太郎" maxlength="60" required>
+            <p class="cf-err">お名前をご入力ください。</p>
+          </div>
+          <div class="cf-field" data-field>
+            <label for="company">会社名・店舗名<span class="cf-opt">任意</span></label>
+            <input class="cf-in" id="company" name="company" type="text" autocomplete="organization" placeholder="法人・店舗の方のみ" maxlength="80">
+          </div>
+        </div>
+
+        <div class="cf-row">
+          <div class="cf-field" data-field>
+            <label for="email">メールアドレス<span class="cf-req">必須</span></label>
+            <input class="cf-in" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="example@email.com" maxlength="120" required>
+            <p class="cf-err">メールアドレスを正しくご入力ください。</p>
+          </div>
+          <div class="cf-field" data-field>
+            <label for="tel">電話番号<span class="cf-opt">任意</span></label>
+            <input class="cf-in" id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="090-1234-5678" maxlength="20">
+          </div>
+        </div>
+
+        <div class="cf-row">
+          <div class="cf-field" data-field>
+            <label for="bike">車種(メーカー・車種・年式)<span class="cf-opt" id="bikeMark">任意</span></label>
+            <input class="cf-in" id="bike" name="bike" type="text" placeholder="例:ホンダ PCX 2023年" maxlength="80">
+            <p class="cf-err">適合のご相談には、車種をご入力ください。</p>
+          </div>
+          <div class="cf-field" data-field>
+            <label for="product">製品名・サイズ<span class="cf-opt">任意</span></label>
+            <input class="cf-in" id="product" name="product" type="text" placeholder="例:TS720 120/70-12" maxlength="80">
+          </div>
+        </div>
+
+        <div class="cf-field" data-field>
+          <label for="message">お問い合わせ内容<span class="cf-req">必須</span></label>
+          <textarea class="cf-in" id="message" name="message" rows="8" minlength="10" maxlength="2000" placeholder="ご質問の内容を、できるだけ具体的にご記入ください。" required></textarea>
+          <p class="cf-count"><span id="count">0</span> / 2000</p>
+          <p class="cf-err">10文字以上でご入力ください。</p>
+        </div>
+
+        <div class="cf-field cf-agree" data-field>
+          <label class="cf-chk"><input id="agree" name="agree" type="checkbox" value="1" required><span>個人情報の取り扱いに同意のうえ送信します。</span></label>
+          <p class="cf-agree-note">ご入力いただいた個人情報は、お問い合わせへの回答の目的にのみ利用します。</p>
+          <p class="cf-err">送信にはご同意が必要です。</p>
+        </div>
+
+        <p class="cf-test" id="cfTest" hidden>このテストサイトでは送信できません。入力内容はどこにも送られていません。</p>
+        <button class="btn cf-submit" type="submit">この内容で送信する</button>
+      </form>
+    </div>
+  </div>
+</section>
