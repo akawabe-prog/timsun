@@ -48,9 +48,13 @@ document.querySelectorAll('a[href*="490_timsun_catalog_2025.pdf"]').forEach((a) 
 {
   const fb = document.querySelector('.ft-brand');
   if (fb && !fb.querySelector('.ft-buy')) fb.insertAdjacentHTML('beforeend', '<a class="ft-buy" href="https://www.customjapan.net/b/timsun" target="_blank" rel="noopener">ご購入はこちら</a><p class="ft-buy-note">※ご購入は日本総代理店の株式会社カスタムジャパンにて承ります。</p>');
-  // プライバシーポリシーへのリンク(フッター右下。同じく、全ページを書き出し直すまでの差し込み)
+  // フッター右下: プライバシーポリシーへのリンクを足し、本国サイト(timsun.cn)へのリンクは外す(同じく、全ページを書き出し直すまでの差し込み)
   const gl = document.querySelector('.ft-bottom a[href*="timsun.cn"]');
-  if (gl && !document.querySelector('.ft-bottom a[href$="/privacy"]')) gl.insertAdjacentHTML('beforebegin', '<a href="/privacy" style="margin-right:24px">プライバシーポリシー</a>');
+  if (gl) {
+    if (!document.querySelector('.ft-bottom a[href$="/privacy"]')) gl.insertAdjacentHTML('beforebegin', '<a href="/privacy">プライバシーポリシー</a>');
+    gl.remove();
+  }
+  document.querySelectorAll('.ft-bottom a[href$="/privacy"]').forEach((a) => { a.style.marginRight = ''; });
 }
 
 // Googleタグマネージャー(GTM-M4XMB289。この中でGA4を読み込む)。本番ドメインでだけ動かす(テストサイトの閲覧を計測に混ぜない)
