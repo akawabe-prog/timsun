@@ -53,6 +53,17 @@ document.querySelectorAll('a[href*="490_timsun_catalog_2025.pdf"]').forEach((a) 
   if (gl && !document.querySelector('.ft-bottom a[href$="/privacy"]')) gl.insertAdjacentHTML('beforebegin', '<a href="/privacy" style="margin-right:24px">プライバシーポリシー</a>');
 }
 
+// Googleタグマネージャー(GTM-M4XMB289。この中でGA4を読み込む)。本番ドメインでだけ動かす(テストサイトの閲覧を計測に混ぜない)
+// 本来は各ページの<head>に書くもの。全ページのHTMLを作り直すときに dev/build.py の HEAD へ移し、ここは消す
+if (/(^|\.)timsun-japan\.com$/.test(location.hostname) && !window.google_tag_manager) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  const gtm = document.createElement('script');
+  gtm.async = true;
+  gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M4XMB289';
+  document.head.appendChild(gtm);
+}
+
 // ストリートハイグリップのロゴ画像(shg-logo.webp)があるページでは、文字のロゴに置き換える(shg.js)
 if (document.querySelector('img[src*="shg-logo.webp"]')) import('./shg.js');
 
