@@ -247,41 +247,94 @@ function selectTab(which) {
 }
 
 // ── サイズから探す ──
+// サイズの表記は2種類。メトリック(120/70-12。幅はmm)と、インチ(2.50-17。幅はインチで、扁平率は書かない)。
+// 幅に小数点があればインチ。選択肢と検索は、選んでいる表記の分だけにする
 let CATALOG = null;
+let SIZES = [];
+let unit = 'mm';
+const unitOf = (z) => (z.w.includes('.') ? 'in' : 'mm');
+const HOWTO_IN = {
+  svg: '<text x="0" y="40" class="sz-big">2.50</text><text x="88" y="40" class="sz-sep">-</text><text x="108" y="40" class="sz-big">17</text><text x="0" y="60" class="sz-lb">タイヤ幅(インチ)</text><text x="108" y="60" class="sz-lb">リム径(インチ)</text>',
+  note: 'サイズはタイヤのサイドウォールに表示されています。インチ表示は「2.50-17」のように、タイヤ幅とリム径で表します(扁平率は書きません)。',
+};
+let HOWTO_MM = null;   // ページに書いてあるメトリックの図(切り替えのために覚えておく)
+function fillSizes() {
+  const list = SIZES.filter((z) => unitOf(z) === unit);
+  const uniq = (k) => [...new Set(list.map((x) => x[k]).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b));
+  const fill = (id, vals) => {
+    const el = $(id); const cur = el.value;
+    el.innerHTML = `<option value="">すべて</option>${vals.map((v) => `<option value="${v}">${v}</option>`).join('')}`;
+    el.value = vals.includes(cur) ? cur : '';
+  };
+  fill('#sw', uniq('w')); fill('#sa', uniq('a')); fill('#sr', uniq('r'));
+}
+function setUnit(u) {
+  unit = u === 'in' ? 'in' : 'mm';
+  const inch = unit === 'in';
+  document.querySelectorAll('#sizeUnit button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === unit)));
+  // 扁平率の欄と、その前の「/」はメトリックだけに出す
+  const aspect = $('#sa').closest('label');
+  aspect.hidden = inch; aspect.previousElementSibling.hidden = inch;
+  $('#sw').closest('label').querySelector('span').textContent = inch ? 'タイヤ幅(インチ)' : 'タイヤ幅(mm)';
+  fillSizes();
+  // サイズの見方の図も、選んでいる表記に合わせる
+  const svg = $('.size-howto svg'), note = $('.size-howto figcaption');
+  if (svg && note) {
+    HOWTO_MM = HOWTO_MM || { svg: svg.innerHTML, note: 'サイズはタイヤのサイドウォールに表示されています。「2.50-17」のようなインチ表示のタイヤは、上の「インチ(inch)」に切り替えてお探しください。' };
+    const h = inch ? HOWTO_IN : HOWTO_MM;
+    svg.innerHTML = h.svg; note.textContent = h.note;
+  }
+}
 async function loadCatalog() {
   if (!CATALOG) {
     CATALOG = await fetchCatalog();
-    const sizes = CATALOG.map(sizeOf).filter(Boolean).map(parseSize).filter(Boolean);
-    const uniq = (k) => [...new Set(sizes.map((x) => x[k]).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b));
-    const fill = (id, list) => $(id).insertAdjacentHTML('beforeend', list.map((v) => `<option value="${v}">${v}</option>`).join(''));
-    fill('#sw', uniq('w')); fill('#sa', uniq('a')); fill('#sr', uniq('r'));
+    SIZES = CATALOG.map(sizeOf).filter(Boolean).map(parseSize).filter(Boolean);
+    fillSizes();
   }
   return CATALOG;
 }
 async function runSize(w, a, r) {
   const box = $('#results');
+  if (unit === 'in') a = '';
   if (!w && !a && !r) { box.hidden = true; return; }
   box.hidden = false; box.innerHTML = '<p class="loading">該当するタイヤを探しています</p>';
   let items;
   try { items = await loadCatalog(); } catch (e) { console.error(e); box.innerHTML = '<p class="err">商品情報を読み込めませんでした。時間をおいて再度お試しください。</p>'; return; }
-  const hit = items.filter((h) => { const z = parseSize(sizeOf(h)); return z && (!w || z.w === w) && (!a || z.a === a) && (!r || z.r === r); });
+  const hit = items.filter((h) => { const z = parseSize(sizeOf(h)); return z && unitOf(z) === unit && (!w || z.w === w) && (!a || z.a === a) && (!r || z.r === r); });
   const label = `${w || '—'}${a ? `/${a}` : ''}-${r || '—'}`;
   showResults(`サイズ <span class="en">${esc(label)}</span> のTIMSUNタイヤ`, hit);
 }
 async function runSizeFromURL() {
   const p = new URLSearchParams(location.search);
+  // u=in でインチ。u が無い古いURLは、幅に小数点があればインチとみなす
+  setUnit(p.get('u') || ((p.get('w') || '').includes('.') ? 'in' : 'mm'));
   await loadCatalog().catch(() => {});
-  ['w', 'a', 'r'].forEach((k) => { const v = p.get(k); if (v) $(`#s${k}`).value = v; });
-  runSize(p.get('w'), p.get('a'), p.get('r'));
+  ['w', 'a', 'r'].forEach((k) => { const v = p.get(k); $(`#s${k}`).value = v && [...$(`#s${k}`).options].some((o) => o.value === v) ? v : ''; });
+  runSize($('#sw').value, $('#sa').value, $('#sr').value);
 }
+const sizeURL = (q = {}) => { const p = new URLSearchParams({ tab: 'size' }); if (unit === 'in') p.set('u', 'in'); Object.entries(q).forEach(([k, v]) => { if (v) p.set(k, v); }); return `${location.pathname}?${p}`; };
 function bindSize() {
+  // メトリック/インチの切り替え(ページ側にまだ無ければここで作る。次にページを作り直すときにページ側へ移す)
+  if (!$('#sizeUnit')) {
+    $('#sizeForm').insertAdjacentHTML('beforebegin', `<div class="unit-sw" id="sizeUnit" role="group" aria-label="サイズの表記">
+      <button type="button" data-u="mm" aria-pressed="true"><b>メトリック(mm)</b><small>例 120/70-12</small></button>
+      <button type="button" data-u="in" aria-pressed="false"><b>インチ(inch)</b><small>例 2.50-17</small></button>
+    </div>`);
+  }
+  $('#sizeUnit').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-u]');
+    if (!b || b.dataset.u === unit) return;
+    setUnit(b.dataset.u);
+    $('#results').hidden = true;
+    history.replaceState(null, '', sizeURL());
+  });
+  setUnit('mm');
   $('#tabBody').addEventListener('click', () => { selectTab('body'); history.replaceState(null, '', location.pathname); if (!Object.keys(TREE).length) location.reload(); else renderAll(); });
-  $('#tabSize').addEventListener('click', () => { selectTab('size'); history.replaceState(null, '', `${location.pathname}?tab=size`); loadCatalog().catch(() => {}); });
+  $('#tabSize').addEventListener('click', () => { selectTab('size'); history.replaceState(null, '', sizeURL()); loadCatalog().catch(() => {}); });
   $('#sizeForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const w = $('#sw').value, a = $('#sa').value, r = $('#sr').value;
-    const p = new URLSearchParams({ tab: 'size' }); if (w) p.set('w', w); if (a) p.set('a', a); if (r) p.set('r', r);
-    history.pushState(null, '', `${location.pathname}?${p}`);
+    const w = $('#sw').value, a = unit === 'in' ? '' : $('#sa').value, r = $('#sr').value;
+    history.pushState(null, '', sizeURL({ w, a, r }));
     runSize(w, a, r);
   });
 }
