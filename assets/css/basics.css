@@ -1,0 +1,51 @@
+/* TIMSUN タイヤの基礎知識(共通スタイルは site.css と pages.css) */
+.bk-h{margin-top:48px}
+.bk-fig{margin-top:20px;padding:24px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.alt .bk-fig{background:var(--paper)}
+.bk-fig svg{display:block;width:min(100%,560px);height:auto}
+.bk-fig svg[viewBox="0 0 640 170"]{width:100%}
+.bk-fig figcaption{margin-top:12px}
+/* サイズ表記の図 */
+.bk-big text{font-family:var(--en);font-weight:800;font-size:40px;fill:var(--ink)}
+.bk-big .bk-sep{font-weight:500;fill:var(--sub)}
+.bk-bar path{stroke:var(--g);stroke-width:3;fill:none}
+.bk-no text{font-family:var(--mono);font-size:16px;fill:var(--g-ink)}
+.bk-legend{margin-top:8px}
+.bk-legend th{width:38%;color:var(--ink)}
+.bk-n{display:inline-block;min-width:22px;font-family:var(--mono);font-size:12px;color:var(--g-ink)}
+/* 速度記号の表 */
+.bk-speed{display:grid;grid-template-columns:repeat(7,1fr);margin-top:16px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.bk-speed > div{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.bk-speed b{font-family:var(--en);font-weight:800;font-size:18px}
+.bk-speed span{font-family:var(--en);font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+/* 刻印の見方 */
+.bk-marks{display:grid;gap:12px}
+.bk-marks li{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:20px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.bk-marks svg{width:120px;height:72px}
+.bk-marks b{font-size:16px}
+.bk-marks p{margin-top:4px;font-size:14px;line-height:1.85;color:var(--sub)}
+.bk-ln{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bk-code{font-family:var(--en);font-weight:800;font-size:20px;letter-spacing:.06em;fill:var(--ink)}
+/* 確認項目の並び(左に緑の線) */
+.bk-checks{display:grid;gap:0;border-top:1px solid var(--line)}
+.bk-checks li{display:grid;gap:4px;padding:16px 0 16px 18px;border-bottom:1px solid var(--line);position:relative}
+.bk-checks li::before{content:"";position:absolute;left:0;top:22px;width:4px;height:14px;border-radius:2px;background:var(--g)}
+.bk-checks b{font-size:15px}
+.bk-checks span{font-size:14px;line-height:1.85;color:var(--sub)}
+/* 溝の断面図 */
+.bk-rubber{fill:var(--ink)}
+.bk-sign{fill:var(--g)}
+.bk-dash{stroke:var(--g);stroke-width:1.5;stroke-dasharray:6 5;fill:none}
+.bk-lb text{font-size:12px;fill:var(--ink)}
+.bk-lb text:nth-child(2){fill:var(--g-ink);font-weight:700}
+.bk-lb text:nth-child(3){fill:#fff}
+.bk-dim path{stroke:var(--ink);stroke-width:1.5;fill:none}
+.bk-dim text{font-family:var(--en);font-weight:700;font-size:13px;fill:#fff}
+@media(max-width:620px){
+  .bk-fig{padding:16px}
+  .bk-legend th{width:44%}
+  .bk-speed{grid-template-columns:repeat(4,1fr)}
+  .bk-marks li{grid-template-columns:1fr;gap:8px}
+  .bk-marks svg{width:100px;height:60px}
+  .bk-lb text,.bk-dim text{display:none}
+}
