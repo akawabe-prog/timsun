@@ -331,3 +331,10 @@ a.card:hover{border-color:rgba(14,160,70,.45);transform:translateY(-2px);box-sha
 .en-head{align-items:center;margin-bottom:20px}
 .title-en{font-family:var(--en);font-weight:800;font-size:clamp(20px,2vw,26px);line-height:1.2;letter-spacing:-.01em}
 .ev-sec .rail-btn{top:calc((100% - 0px) * .26)}
+
+/* フッター: ご購入の入口(日本総代理店カスタムジャパンのTIMSUNページ) */
+.ft-buy{display:inline-flex;align-items:center;gap:12px;height:46px;margin-top:22px;padding:0 22px;border:1px solid #fff;color:#fff;font-weight:700;font-size:14px;transition:background .2s,border-color .2s}
+.ft-buy::after{content:"→";font-family:var(--en);transition:transform .25s var(--ease)}
+.ft-buy:hover{background:var(--g-ink);border-color:var(--g-ink)}
+.ft-buy:hover::after{transform:translateX(4px)}
+.ft-brand .ft-buy-note{margin-top:10px;font-size:12px}

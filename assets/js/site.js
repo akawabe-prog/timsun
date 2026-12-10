@@ -43,6 +43,13 @@ document.querySelectorAll('a[href*="490_timsun_catalog_2025.pdf"]').forEach((a) 
   a.querySelectorAll('.mb-t').forEach((t) => { t.textContent = t.textContent.replace('2025', '2026'); });
 });
 
+// フッター: ご購入の入口(日本総代理店カスタムジャパンのTIMSUNページ)を足す。全ページのHTMLを作り直すまでの間、表示のときに差し込む
+// (dev/build.py のフッターには同じものを入れてある。全ページを書き出し直したら、ここは消してよい)
+{
+  const fb = document.querySelector('.ft-brand');
+  if (fb && !fb.querySelector('.ft-buy')) fb.insertAdjacentHTML('beforeend', '<a class="ft-buy" href="https://www.customjapan.net/b/timsun" target="_blank" rel="noopener">ご購入はこちら</a><p class="ft-buy-note">※ご購入は日本総代理店の株式会社カスタムジャパンにて承ります。</p>');
+}
+
 // ストリートハイグリップのロゴ画像(shg-logo.webp)があるページでは、文字のロゴに置き換える(shg.js)
 if (document.querySelector('img[src*="shg-logo.webp"]')) import('./shg.js');
 
