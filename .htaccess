@@ -1,0 +1,58 @@
+# TIMSUN JAPAN 公式サイト(https://www.timsun-japan.com/)用の設定。Apache 2.4(さくらのレンタルサーバ)を想定。
+# ・GitHub Pages のテストサイトでは使われない(本番サーバーにだけ効く)
+# ・まだ本番サーバーで試していない。置く前に、同じサーバーで動いている SHAD JAPAN の .htaccess と見比べ、
+#   テスト用の場所で転送と表示を確かめること
+# ・http → https と www ありへの統一は、さくらのコントロールパネルの「HTTPS転送」「www転送」で設定する(ここには書かない)
+
+Options -MultiViews -Indexes
+DirectoryIndex index.html
+DirectorySlash Off
+AddDefaultCharset UTF-8
+
+# お問い合わせフォームの設定ファイルは外から開けないようにする
+<Files "contact-config.php">
+  Require all denied
+</Files>
+# 公開しないファイル(誤ってアップロードしたときの保険)
+RedirectMatch 404 ^/(dev/|README\.md$|\.git)
+
+RewriteEngine On
+
+# ── 1. 旧サイト(WordPress)のURLを、新サイトの対応するページへ転送する(301) ──
+RewriteRule ^about/?$ /brand [R=301,L,NC]
+RewriteRule ^product-all/?$ /products [R=301,L,NC]
+RewriteRule ^search-tire/?$ /fitment [R=301,L,NC]
+RewriteRule ^news-all/?$ /news [R=301,L,NC]
+RewriteRule ^shop/?$ /shops [R=301,L,NC]
+RewriteRule ^faq/?$ /support#faq [R=301,L,NE,NC]
+RewriteRule ^street-high-grip/?$ /products?grade=shg [R=301,L,NC]
+RewriteRule ^contact/$ /contact [R=301,L,NC]
+# ニュース・メディア掲載の記事: 新サイトに移した記事はその記事へ、それ以外はニュース一覧へ
+RewriteRule ^(?:news|media)/(2323|2230|2113|2108|2105|2073|2044|1912|1798|1695|1474)\.html$ /news?id=tj$1 [R=301,L,NC]
+RewriteRule ^(?:news|media)/[0-9]+\.html$ /news [R=301,L,NC]
+# 旧商品ページ(/item/ts689r-gecko2 など): 同じ型番の製品ページへ。新サイトに無い型番・チューブなどは製品一覧へ
+RewriteRule ^item/(ts600|ts602|ts605|ts606|ts607|ts608|ts613|ts615|ts616|ts622|ts626|ts628|ts629|ts633|ts636|ts645|ts646|ts647|ts649|ts652|ts659|ts660|ts667|ts677|ts680|ts681|ts685|ts689|ts690|ts692|ts697|ts703|ts707|ts708|ts712|ts717|ts720|ts800|ts801|ts802|ts808|ts809|ts818|ts819|ts822|ts823|ts825|ts826|ts828|ts829|ts833|ts835|ts860|ts870|ts871|ts880|ts980)[a-z0-9-]*/?$ /products/$1 [R=301,L,NC]
+RewriteRule ^item/ /products [R=301,L,NC]
+# 旧カタログ(PDF)は最新の総合カタログへ
+RewriteRule ^wp-content/uploads/.*catalog.*\.pdf$ https://cdn.customjapan.net/catalog/490_timsun_catalog_2026.pdf [R=302,L,NC]
+# 未対応: /privacy-policy(新サイトに個人情報の取り扱いのページを作ってから転送先を決める)、
+#         /wp-content/uploads/ の画像(過去のニュース記事がまだ参照している。画像を新サイトへ移すまで残すこと)
+
+# ── 2. URLの形をそろえる(検索エンジンに同じページが2つあると見られないように) ──
+# /index.html → /、/xxx.html → /xxx(問い合わせフォームの contact.html?sent=1 も /contact?sent=1 になる)
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[?\s] [NC]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.html[?\s] [NC]
+RewriteRule ^ /%1 [R=301,L]
+# /products/ → /products(製品一覧。products フォルダと products.html の両方があるため)
+RewriteRule ^products/$ /products [R=301,L]
+RewriteRule ^products$ products.html [L]
+# 末尾のスラッシュを外す(フォルダは除く)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# ── 3. 拡張子なしのURL(/shops、/products/ts689)で .html のファイルを出す ──
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]

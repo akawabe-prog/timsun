@@ -1,0 +1,6 @@
+# TIMSUN JAPAN 公式サイト(本番: https://www.timsun-japan.com/)
+User-agent: *
+Allow: /
+Disallow: /contact.php
+
+Sitemap: https://www.timsun-japan.com/sitemap.xml

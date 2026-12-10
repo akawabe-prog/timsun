@@ -33,7 +33,9 @@ OUT.mkdir()
 for html in [*ROOT.glob("*.html"), *ROOT.glob("products/*.html")]:   # products/ は型番ごとの商品詳細ページ
     dest = OUT / html.relative_to(ROOT)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(rewrite(html.read_text(encoding="utf-8")), encoding="utf-8")
+    # テスト公開のページは検索結果に出さない(本番と同じ内容が2つあると見られないように)
+    text = rewrite(html.read_text(encoding="utf-8")).replace("<head>", '<head>\n<meta name="robots" content="noindex,nofollow">', 1)
+    dest.write_text(text, encoding="utf-8")
 shutil.copytree(ROOT / "assets", OUT / "assets")
 for f in (OUT / "assets").rglob("*"):
     if f.suffix in (".js", ".css", ".webmanifest"):
