@@ -198,14 +198,63 @@ document.querySelectorAll('[role=tablist]').forEach((list) => {
   }));
 });
 
-// サイズ検索の選択肢(TIMSUNの取扱サイズから作る)
-function fillSizeSelects(items) {
-  const sizes = items.map(sizeOf).filter(Boolean).map(parseSize).filter(Boolean);
-  const uniq = (k) => [...new Set(sizes.map((x) => x[k]).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b));
-  const fill = (id, list) => document.getElementById(id).insertAdjacentHTML('beforeend', list.map((v) => `<option value="${v}">${v}</option>`).join(''));
+// サイズ検索(サイズから探す)。表記はメトリック(120/70-12)とインチ(2.50-17)の2種類で、幅に小数点があればインチ。
+// 切り替えで選んだ表記の分だけを選択肢に出す。選択肢はTIMSUNの取扱サイズから作る
+let SIZE_LIST = [];
+let sizeUnit = 'mm';
+const unitOfSize = (z) => (z.w.includes('.') ? 'in' : 'mm');
+function fillSizeOptions() {
+  const list = SIZE_LIST.filter((z) => unitOfSize(z) === sizeUnit);
+  const uniq = (k) => [...new Set(list.map((x) => x[k]).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b));
+  const fill = (id, vals) => { document.getElementById(id).innerHTML = `<option value="">選択</option>${vals.map((v) => `<option value="${v}">${v}</option>`).join('')}`; };
   fill('sw', uniq('w')); fill('sa', uniq('a')); fill('sr', uniq('r'));
 }
+function setSizeUnit(u) {
+  sizeUnit = u === 'in' ? 'in' : 'mm';
+  const inch = sizeUnit === 'in';
+  const form = document.getElementById('fSize');
+  form.querySelectorAll('#sizeUnit button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === sizeUnit)));
+  // 扁平率の欄と、その前の「/」はメトリックだけに出す。インチのときは検索にも送らない
+  const sa = document.getElementById('sa'); const la = sa.closest('label');
+  sa.disabled = inch; la.style.display = inch ? 'none' : ''; la.previousElementSibling.style.display = inch ? 'none' : '';
+  form.querySelector('input[name="u"]').disabled = !inch;
+  document.getElementById('sw').closest('label').querySelector('span').textContent = inch ? 'タイヤ幅(インチ)' : 'タイヤ幅(mm)';
+  const note = form.querySelector('.finder-links .note');
+  if (note) note.textContent = `サイズはタイヤのサイドウォールに「${inch ? '2.50-17' : '120/70-12'}」のように表示されています。`;
+  fillSizeOptions();
+}
+// メトリック/インチの切り替えを作る(ページ側にまだ無いため、ここで足す。
+// 次にページを作り直すときに、切り替えはページ側へ、下のスタイルは top.css へ移す)
+function initSizeUnit() {
+  const form = document.getElementById('fSize');
+  if (!form || document.getElementById('sizeUnit')) return;
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.finder-panel.size .unit-sw{flex:0 0 100%;display:grid;grid-template-columns:auto auto;justify-content:start}
+.unit-sw button{display:grid;gap:2px;min-width:168px;padding:9px 16px;border:1px solid var(--line);background:#fff;text-align:left;font-size:14px;line-height:1.3;color:var(--ink)}
+.unit-sw button+button{margin-left:-1px}
+.unit-sw button small{font-family:var(--en);font-weight:500;font-size:12px;color:var(--sub)}
+.unit-sw button:hover{background:var(--paper-2)}
+.unit-sw button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.unit-sw button[aria-pressed="true"] small{color:var(--g-glow)}
+@media(max-width:620px){.finder-panel.size .unit-sw{grid-template-columns:1fr 1fr}.unit-sw button{min-width:0}}
+</style>`);
+  form.insertAdjacentHTML('afterbegin', `<input type="hidden" name="u" value="in" disabled>
+    <div class="unit-sw" id="sizeUnit" role="group" aria-label="サイズの表記">
+      <button type="button" data-u="mm" aria-pressed="true"><b>メトリック(mm)</b><small>例 120/70-12</small></button>
+      <button type="button" data-u="in" aria-pressed="false"><b>インチ(inch)</b><small>例 2.50-17</small></button>
+    </div>`);
+  document.getElementById('sizeUnit').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-u]');
+    if (b && b.dataset.u !== sizeUnit) setSizeUnit(b.dataset.u);
+  });
+  setSizeUnit('mm');
+}
+function fillSizeSelects(items) {
+  SIZE_LIST = items.map(sizeOf).filter(Boolean).map(parseSize).filter(Boolean);
+  fillSizeOptions();
+}
 
+initSizeUnit();
 renderCatalogParts();
 renderUsecases();
 renderMagazine();
