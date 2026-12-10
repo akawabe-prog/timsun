@@ -1,0 +1,86 @@
+/* TIMSUN 取扱店(共通スタイルは site.css / pages.css)。
+   上に絞り込みの帯(都道府県・店舗名や住所)を固定し、一覧は市区町村ごとにまとめた行で見せる。角は丸めない */
+[hidden]{display:none!important}
+.sh-sec{padding-top:0}
+.sh-bar{position:sticky;top:68px;z-index:30;display:grid;grid-template-columns:260px minmax(0,1fr) auto auto;align-items:end;gap:12px 16px;margin-inline:calc(50% - 50vw);padding:16px calc(50vw - 50%);background:#fff;border-bottom:1px solid var(--line)}
+.sh-f{display:grid;gap:6px}
+.sh-f > span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sub)}
+.sh-f select,.sh-f input{width:100%;height:50px;padding:0 14px;border:1px solid rgba(15,17,14,.28);border-radius:0;background:#fff;font-size:16px;font-weight:700}
+.sh-f input{font-weight:500}
+.sh-f input::placeholder{color:#9aa097}
+.sh-f select{padding-right:38px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230f110e' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.sh-f select:focus,.sh-f input:focus{outline:0;border-color:var(--g-ink);box-shadow:inset 0 0 0 1px var(--g-ink)}
+.sh-bar .shop-count{align-self:center;padding-top:18px;font-size:14px;color:var(--sub);white-space:nowrap}
+.sh-bar .shop-count b{margin-right:2px;font-size:26px;font-weight:800;color:var(--ink)}
+.sh-reset{align-self:center;margin-top:18px;padding:0 0 2px;font-size:13px;font-weight:700;color:var(--sub);border-bottom:1px solid currentColor;white-space:nowrap}
+.sh-reset:hover{color:var(--g-ink)}
+
+/* 選ぶ前: 都道府県の一覧 */
+.sh-pick{padding-top:clamp(28px,3.4vw,44px)}
+.sh-pick-h{margin-bottom:8px;font-weight:800;font-size:18px}
+.sh-pick .regions{display:block;margin:0;border-top:1px solid var(--ink)}
+.sh-pick .region{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sh-pick .region h3{padding:0;font-size:13px;color:var(--sub)}
+.sh-pick .region div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.sh-pick .region button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 6px;border:1px solid var(--line);border-radius:0;background:#fff;font-size:14px;font-weight:700;transition:background .2s,color .2s,border-color .2s}
+.sh-pick .region button small{margin:0;font-family:var(--en);font-size:11px;font-weight:500;color:var(--sub)}
+.sh-pick .region button:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}
+.sh-pick .region button:hover:not(:disabled) small{color:var(--g-glow)}
+.sh-pick .region button:disabled{opacity:.35;cursor:default}
+
+/* 市区町村で絞る */
+.sh-cities{display:flex;flex-wrap:wrap;gap:6px;padding:18px 0 4px}
+.sh-cities button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.sh-cities button small{font-size:11px;font-weight:500;color:var(--sub)}
+.sh-cities button:hover{border-color:var(--ink)}
+.sh-cities button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sh-cities button[aria-pressed="true"] small{color:var(--g-glow)}
+
+/* 一覧: 市区町村(または都道府県)ごとの見出し + 1店1行 */
+.shops{display:block}
+/* PC: 左に市区町村名(スクロール中も見える)、右にその店の行。見出しのぶん縦に伸びない */
+.sh-g{display:grid;grid-template-columns:148px minmax(0,1fr);gap:0 24px;border-top:1px solid var(--ink)}
+.sh-g:first-child{margin-top:20px}
+.sh-g:last-child{border-bottom:1px solid var(--ink)}
+.sh-g-h{position:sticky;top:176px;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:15px 0;font-size:15px;font-weight:800;line-height:1.5}
+.sh-g-h small{font-size:12px;font-weight:500;color:var(--sub)}
+.sh-list{list-style:none}
+.sh-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr) 140px 56px;align-items:center;gap:6px 20px;padding:14px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.sh-row:last-child{border-bottom:0}
+.sh-row:hover{background:var(--paper-2)}
+.sh-name{font-size:15px;line-height:1.5}
+.sh-addr{color:var(--sub);line-height:1.6}
+.sh-tel{font-weight:700;color:var(--g-ink);white-space:nowrap}
+.sh-tel:hover{text-decoration:underline;text-underline-offset:3px}
+.sh-map{justify-self:end;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;border-bottom:1px solid currentColor}
+.sh-map::after{content:"↗";font-family:var(--en);font-size:12px}
+.sh-map:hover{color:var(--g-ink)}
+.sh-none{padding:32px 0}
+
+@media(max-width:900px){
+  .sh-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding-block:10px}
+  .sh-f > span{display:none}
+  .sh-f select,.sh-f input{height:46px;padding-inline:10px;font-size:15px}
+  .sh-f select{padding-right:30px;background-position:right 10px center}
+  .sh-bar .shop-count{padding-top:0;font-size:13px}
+  .sh-bar .shop-count b{font-size:20px}
+  .sh-reset{justify-self:end;margin-top:0}
+  .sh-pick .region{grid-template-columns:minmax(0,1fr);gap:8px}
+  .sh-pick .region div{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sh-pick .region button{min-height:40px;padding:0 2px;font-size:13.5px}
+  .sh-pick .region button small{display:none}
+  /* 市区町村は横に流す(縦に場所を取らない) */
+  .sh-cities{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:14px 16px 2px}
+  .sh-cities::-webkit-scrollbar{display:none}
+  .sh-g{display:block;margin-top:22px;border-top:0}
+  .sh-g:first-child{margin-top:14px}
+  .sh-g:last-child{border-bottom:0}
+  .sh-g-h{position:static;padding:0 0 8px;border-bottom:2px solid var(--ink)}
+  .sh-row:last-child{border-bottom:1px solid var(--line)}
+  .sh-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0}
+  .sh-row:hover{background:none}
+  .sh-name{grid-column:1 / -1}
+  .sh-addr{grid-column:1 / -1;font-size:13px}
+  .sh-tel{margin-top:6px;font-size:15px}
+  .sh-map{margin-top:6px}
+}

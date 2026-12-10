@@ -2,6 +2,7 @@
 <!--desc: TIMSUN(ティムソン)タイヤの全国の取扱店を都道府県・店舗名・住所から探せます。タイヤ選びや取り付けは、お近くの取扱店にご相談ください。-->
 <!--nav: /shops-->
 <!--css: /assets/css/pages.css-->
+<!--css: /assets/css/shops.css-->
 <!--js: /assets/js/shops.js-->
 <section class="phero dark tread">
   <div class="wrap">
@@ -11,15 +12,21 @@
   </div>
 </section>
 
-<section class="sec-tight">
+<section class="sec-tight sh-sec">
   <div class="wrap">
-    <div class="regions" id="regions" aria-label="都道府県から選ぶ"></div>
-
-    <div class="shop-tools">
-      <label class="sr" for="kw">店舗名・住所で絞り込み</label>
-      <input id="kw" type="search" placeholder="店舗名・市区町村で絞り込み(例)仙台、モトショップ" autocomplete="off">
+    <!-- 絞り込み(スクロールしても上に残る) -->
+    <div class="sh-bar" id="shBar">
+      <label class="sh-f"><span>都道府県</span><select id="prefSel" aria-label="都道府県"><option value="">都道府県を選ぶ</option></select></label>
+      <label class="sh-f"><span>店舗名・住所</span><input id="kw" type="search" aria-label="店舗名・住所で絞り込み" placeholder="店舗名・住所(例:仙台、モトショップ)" autocomplete="off"></label>
       <p class="shop-count" id="shopCount" aria-live="polite"></p>
+      <button class="sh-reset" id="shReset" type="button" hidden>条件をクリア</button>
     </div>
+    <!-- 選ぶ前に見せる都道府県の一覧 -->
+    <div class="sh-pick" id="shPick">
+      <p class="sh-pick-h">都道府県から選ぶ</p>
+      <div class="regions" id="regions"></div>
+    </div>
+    <div class="sh-cities" id="cities" aria-label="市区町村で絞り込み" hidden></div>
     <div class="shops" id="shops"><p class="loading">取扱店を読み込んでいます</p></div>
     <p class="note mt-m">掲載情報は変更になる場合があります。在庫や取り付けの可否は、各店舗に直接お問い合わせください。</p>
   </div>
