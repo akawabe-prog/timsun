@@ -48,6 +48,9 @@ document.querySelectorAll('a[href*="490_timsun_catalog_2025.pdf"]').forEach((a) 
 {
   const fb = document.querySelector('.ft-brand');
   if (fb && !fb.querySelector('.ft-buy')) fb.insertAdjacentHTML('beforeend', '<a class="ft-buy" href="https://www.customjapan.net/b/timsun" target="_blank" rel="noopener">ご購入はこちら</a><p class="ft-buy-note">※ご購入は日本総代理店の株式会社カスタムジャパンにて承ります。</p>');
+  // プライバシーポリシーへのリンク(フッター右下。同じく、全ページを書き出し直すまでの差し込み)
+  const gl = document.querySelector('.ft-bottom a[href*="timsun.cn"]');
+  if (gl && !document.querySelector('.ft-bottom a[href$="/privacy"]')) gl.insertAdjacentHTML('beforebegin', '<a href="/privacy" style="margin-right:24px">プライバシーポリシー</a>');
 }
 
 // ストリートハイグリップのロゴ画像(shg-logo.webp)があるページでは、文字のロゴに置き換える(shg.js)

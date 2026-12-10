@@ -27,6 +27,7 @@ RewriteRule ^shop/?$ /shops [R=301,L,NC]
 RewriteRule ^faq/?$ /support#faq [R=301,L,NE,NC]
 RewriteRule ^street-high-grip/?$ /products?grade=shg [R=301,L,NC]
 RewriteRule ^contact/$ /contact [R=301,L,NC]
+RewriteRule ^privacy-policy/?$ /privacy [R=301,L,NC]
 # ニュース・メディア掲載の記事: 新サイトに移した記事はその記事へ、それ以外はニュース一覧へ
 RewriteRule ^(?:news|media)/(2323|2230|2113|2108|2105|2073|2044|1912|1798|1695|1474)\.html$ /news?id=tj$1 [R=301,L,NC]
 RewriteRule ^(?:news|media)/[0-9]+\.html$ /news [R=301,L,NC]
@@ -35,8 +36,7 @@ RewriteRule ^item/(ts600|ts602|ts605|ts606|ts607|ts608|ts613|ts615|ts616|ts622|t
 RewriteRule ^item/ /products [R=301,L,NC]
 # 旧カタログ(PDF)は最新の総合カタログへ
 RewriteRule ^wp-content/uploads/.*catalog.*\.pdf$ https://cdn.customjapan.net/catalog/490_timsun_catalog_2026.pdf [R=302,L,NC]
-# 未対応: /privacy-policy(新サイトに個人情報の取り扱いのページを作ってから転送先を決める)、
-#         /wp-content/uploads/ の画像(過去のニュース記事がまだ参照している。画像を新サイトへ移すまで残すこと)
+# 注意: /wp-content/uploads/ の画像は、過去のニュース記事がまだ参照している。旧サイトの画像を新サーバーの同じ場所に置くこと
 
 # ── 2. URLの形をそろえる(検索エンジンに同じページが2つあると見られないように) ──
 # /index.html → /、/xxx.html → /xxx(問い合わせフォームの contact.html?sent=1 も /contact?sent=1 になる)

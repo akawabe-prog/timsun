@@ -24,6 +24,9 @@ if (q.get('error') && form) {
 
 if (form && !form.hidden) {
   const $ = (id) => document.getElementById(id);
+  // 同意の文にプライバシーポリシーへのリンクを付ける(ページ側の文はリンクなし。次にページを作り直すときにページ側へ移す)
+  const agreeText = form.querySelector('.cf-chk span');
+  if (agreeText && !agreeText.querySelector('a')) agreeText.innerHTML = '<a href="/privacy" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">個人情報の取り扱い</a>に同意のうえ送信します。';
   const topic = $('topic'), bike = $('bike'), msg = $('message'), ctx = $('ctxbox');
 
   // 種別ごとの案内(先に確認できるページへ)
