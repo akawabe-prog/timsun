@@ -37,7 +37,7 @@
 .pt .nm{font-size:22px;font-weight:800;line-height:1.1}
 .pt .vars{font-size:12px;color:var(--sub)}
 .pt .d{font-size:13px;line-height:1.7}
-.pt .foot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.pt .foot{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}   /* サイズ数と希望小売価格は、どのカードも2行に分けてそろえる */
 .pt .foot .en{color:var(--ink);font-weight:700}
 
 .sizes-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
@@ -213,7 +213,7 @@
 .sw .pt{border-radius:0}
 .sw .pt:hover{transform:none;box-shadow:none;border-color:var(--ink)}
 .sw .pt .tag,.sw .pt .reps small{border-radius:0}
-.sw .pt .foot{flex-wrap:wrap;gap:2px 8px}
+.sw .pt .foot{gap:4px}
 .sw .pt .foot > span{white-space:nowrap}
 .snav a{border-radius:0}
 .snav a[aria-current="true"]{background:var(--ink);color:#fff}
